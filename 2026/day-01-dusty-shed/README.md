@@ -38,68 +38,61 @@ Claude, Anthropic's AI, wrote this solution: the PebbleScript directives in JSON
 - manifest.json must be in canonical JSON form.
 - JSON Notation needed a text converter; the PSOSF library now has one.
 
-## The directives, in PebbleScript JSON Notation
+## The directives
+
+Each directive is written in the header comment of its column, exactly as below.
 
 **Container IDs**, column `container id`
 
-```json
-[
-  {"directive": "not-blank"},
-  {"directive": "allowed-values", "values": [">=0"]}
-]
-```
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:not-blank` | Every row must have a value here, or the run stops. |
+| `pebblestream:allowed-values(">=0")` | Every value must be at least 0, or the run stops. |
+
 **Tallied IDs**, column `container id`
 
-```json
-[
-  {"directive": "from", "sheets": ["Container IDs"]}
-]
-```
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Container IDs")` | Takes every row of “Container IDs” as this worksheet's starting rows. |
+
 **ID Counts**, column `container id`
 
-```json
-[
-  {"directive": "from", "sheets": ["Tallied IDs"]},
-  {"directive": "group", "columns": ["container id"]},
-  {"directive": "sum", "column": "sightings", "new-column": "count"}
-]
-```
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Tallied IDs")` | Takes every row of “Tallied IDs” as this worksheet's starting rows. |
+| `pebblestream:group("container id")` | Collapses the rows into one row for each distinct “container id”. |
+| `pebblestream:sum("sightings", "count")` | Adds up “sightings” within each group into “count”. |
+
 **Most Common**, column `container id`
 
-```json
-[
-  {"directive": "from", "sheets": ["ID Counts"]},
-  {"directive": "sort", "columns": [{"column": "count", "order": "desc"}, {"column": "container id", "order": "desc"}]}
-]
-```
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("ID Counts")` | Takes every row of “ID Counts” as this worksheet's starting rows. |
+| `pebblestream:sort("count":desc, "container id":desc)` | Orders the rows by “count”, largest first, then by “container id”, largest first. |
+
 **Least Common**, column `container id`
 
-```json
-[
-  {"directive": "from", "sheets": ["ID Counts"]},
-  {"directive": "sort", "columns": [{"column": "count"}, {"column": "container id"}]}
-]
-```
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("ID Counts")` | Takes every row of “ID Counts” as this worksheet's starting rows. |
+| `pebblestream:sort("count", "container id")` | Orders the rows by “count”, smallest first, then by “container id”, smallest first. |
+
 **Answers**, column `too few distinct ids`
 
-```json
-[
-  {"directive": "fail"}
-]
-```
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:fail` | If this column is TRUE on any row, the run stops with an error. |
+
 **Answers**, column `part 1 tie at cutoff`
 
-```json
-[
-  {"directive": "warn"}
-]
-```
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:warn` | If this column is TRUE on any row, the run finishes but raises a warning. |
+
 **Answers**, column `part 2 tie at cutoff`
 
-```json
-[
-  {"directive": "warn"}
-]
-```
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:warn` | If this column is TRUE on any row, the run finishes but raises a warning. |
 
-Learn more about PebbleScript at [docs.pebblestream.com](https://docs.pebblestream.com). `tools/build.clj` turns these into the textual PebbleScript stored in the workbook, with the official converter in the [PSOSF libraries](https://github.com/GeorgetownSoftwareHouse/pebble-stream-psosf).
+Learn more about PebbleScript at [docs.pebblestream.com](https://docs.pebblestream.com). Claude wrote these directives in PebbleScript JSON Notation (`source/pebblescript.json`), and `tools/build.clj` turned them into this text with the official converter in the [PSOSF libraries](https://github.com/GeorgetownSoftwareHouse/pebble-stream-psosf).

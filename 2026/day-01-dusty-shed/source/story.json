@@ -61,7 +61,7 @@
   "highlight": {
     "worksheet": "ID Counts",
     "column": "container id",
-    "caption": "The worksheet that does the work, in PebbleScript JSON Notation."
+    "caption": "The worksheet that does the work, in three directives."
   },
   "checks": [
     "fail stops the run when there are fewer than three distinct IDs.",

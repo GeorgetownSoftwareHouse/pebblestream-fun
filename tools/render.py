@@ -47,6 +47,10 @@ pre {{ font-family: 'DejaVu Sans Mono', monospace; font-size: 21px; line-height:
        padding: 28px 34px; border-radius: 14px; margin-top: 26px; white-space: pre-wrap; }}
 pre .k {{ color: #FFB27A; }} pre .s {{ color: #9FD3FF; }}
 .flow {{ margin-top: 34px; flex: 1; }}
+.dlist {{ margin-top: 26px; }}
+.dl {{ border-top: 1px solid {RULE}; padding: 16px 0; }}
+.dl code {{ display: block; font-family: 'DejaVu Sans Mono', monospace; font-size: 25px; color: {NAVY}; font-weight: 700; }}
+.dl span {{ display: block; font-size: 23px; color: {MUTED}; margin-top: 6px; }}
 .cta-steps {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 40px; }}
 .cta-steps div {{ background: #16385A; border-radius: 14px; padding: 26px 24px; font-size: 24px; line-height: 1.3; }}
 .cta-steps b {{ display: block; color: {ORANGE}; font-size: 40px; margin-bottom: 10px; }}
@@ -70,6 +74,82 @@ def json_highlight(items):
         text = text.replace("&quot;directive&quot;", '<span class="k">&quot;directive&quot;</span>')
         lines.append(text)
     return "[\n  " + ",\n  ".join(lines) + "\n]"
+
+
+def _names(xs):
+    xs = [f"“{x}”" if isinstance(x, str) else str(x.get("ref", x)) for x in xs]
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def describe(item, notes=None):
+    """A plain-English reading of one JSON Notation directive.
+    story.json may override any reading in "directive_notes", keyed by the
+    directive's text line; a directive with no template must have one."""
+    d = item["directive"]
+    one = lambda k: item.get(k)
+    if d == "from":
+        return f"Takes every row of {_names(item['sheets'])} as this worksheet's starting rows."
+    if d == "group":
+        return f"Collapses the rows into one row for each distinct {_names(item['columns'])}."
+    if d in ("sum", "min", "max", "average", "mult"):
+        verb = {"sum": "Adds up", "min": "Takes the smallest", "max": "Takes the largest",
+                "average": "Averages", "mult": "Multiplies"}[d]
+        into = f" into “{one('new-column')}”" if one("new-column") else ""
+        return f"{verb} “{one('column')}” within each group{into}."
+    if d == "sort":
+        parts = []
+        for i, c in enumerate(item["columns"]):
+            order = "largest first" if c.get("order") == "desc" else "smallest first"
+            parts.append(f"{'then by ' if i else 'by '}“{c['column']}”, {order}")
+        return "Orders the rows " + ", ".join(parts) + "."
+    if d == "filter":
+        return "Keeps only the rows that meet every condition listed."
+    if d == "not-blank":
+        return "Every row must have a value here, or the run stops."
+    if d == "unique":
+        return "No two rows may share a value here, or the run stops."
+    if d == "allowed-values":
+        vals = item["values"]
+        words = {">=": "at least", "<=": "at most", ">": "greater than", "<": "less than", "<>": "other than"}
+        if all(isinstance(v, str) and v[:2] in words or (isinstance(v, str) and v[:1] in words) for v in vals):
+            def say(v):
+                op = v[:2] if v[:2] in words else v[:1]
+                return f"{words[op]} {v[len(op):]}"
+            return f"Every value must be {' and '.join(say(v) for v in vals)}, or the run stops."
+        return f"Only {_names(vals)} {'is' if len(vals) == 1 else 'are'} accepted, or the run stops."
+    if d == "fail":
+        return "If this column is TRUE on any row, the run stops with an error."
+    if d == "warn":
+        return "If this column is TRUE on any row, the run finishes but raises a warning."
+    if d == "stop":
+        return "Keeps adding rows until this column turns TRUE."
+    if d == "do-not-compile":
+        return "Pebble Stream ignores this worksheet; it is for people to read."
+    raise KeyError(f"No English reading for directive '{d}': add it to story.json directive_notes")
+
+
+def annotation_lines(day_dir, sheet, column):
+    """The column's annotation exactly as stored in the model (the official converter's text)."""
+    import csv
+    with open(day_dir / "source" / "model" / f"{sheet}.csv", newline="", encoding="utf-8") as f:
+        rows = csv.reader(f)
+        annotations, _types, _fmt, headers = next(rows), next(rows), next(rows), next(rows)
+    text = annotations[headers.index(column)]
+    return text.split("\n") if text else []
+
+
+def directives_with_english(day_dir, story, notation, sheet, column):
+    """[(text line, English)] for the directives on one column, comments left out."""
+    items = notation[sheet][column]
+    lines = annotation_lines(day_dir, sheet, column)
+    if len(lines) != len(items):
+        raise ValueError(f"{sheet} / {column}: annotation text and JSON Notation differ; rebuild the model")
+    notes = story.get("directive_notes", {})
+    out = []
+    for item, line in zip(items, lines):
+        if "directive" in item:
+            out.append((line, notes.get(line) or describe(item)))
+    return out
 
 
 def flow_svg(worksheets, edges):
@@ -108,14 +188,15 @@ def flow_svg(worksheets, edges):
     return "".join(parts)
 
 
-def carousel_html(story, notation):
+def carousel_html(day_dir, story, notation):
     y, d = story["year"], story["day"]
     tag = f"{y} · Day {d}"
     total = 7
     foot = lambda i, dark=False: (f'<div class="foot"><span><span class="pebble"></span>Pebble Stream · solved by Claude</span>'
                                  f'<span>{i} / {total}</span></div>')
     hl = story["highlight"]
-    items = [x for x in notation[hl["worksheet"]][hl["column"]] if "directive" in x]
+    pairs = directives_with_english(day_dir, story, notation, hl["worksheet"], hl["column"])
+    gloss = "".join(f'<div class="dl"><code>{esc(t)}</code><span>{esc(e)}</span></div>' for t, e in pairs)
     ws_count = len(story["worksheets"])
     slides = []
     slides.append(f"""<section class="slide dark">
@@ -137,7 +218,7 @@ def carousel_html(story, notation):
     slides.append(f"""<section class="slide">
       <div class="kicker">{esc(hl['worksheet'])}</div>
       <h2>{esc(hl['caption'])}</h2>
-      <pre>{json_highlight(items)}</pre>
+      <div class="dlist">{gloss}</div>
       {foot(4)}</section>""")
     slides.append(f"""<section class="slide">
       <div class="kicker">Checks and tests</div>
@@ -186,7 +267,7 @@ How to install Zen is in the first comment.
 
 def render_carousel(day_dir):
     day_dir, story, notation = load(day_dir)
-    page = carousel_html(story, notation)
+    page = carousel_html(day_dir, story, notation)
     (day_dir / "carousel.html").write_text(page)
     with sync_playwright() as p:
         b = launch(p)
@@ -303,12 +384,11 @@ def render_day_readme(day_dir):
     rows = "\n".join(f"| {w['name']} | {w['role']} |" for w in story["worksheets"])
     blocks = []
     for ws in [w["name"] for w in story["worksheets"]]:
-        cols = notation.get(ws, {})
-        for col, items in cols.items():
-            ds = [i for i in items if "directive" in i]
-            if ds:
-                body = ",\n  ".join(json.dumps(i, ensure_ascii=False) for i in ds)
-                blocks.append(f"**{ws}**, column `{col}`\n\n```json\n[\n  {body}\n]\n```")
+        for col in notation.get(ws, {}):
+            pairs = directives_with_english(day_dir, story, notation, ws, col)
+            if pairs:
+                table = "\n".join(f"| `{t.replace('|', chr(92) + '|')}` | {e} |" for t, e in pairs)
+                blocks.append(f"**{ws}**, column `{col}`\n\n| Directive | What it does |\n| --- | --- |\n{table}")
     text = f"""# {y} · Day {d}: {story['title']}
 
 **[Download the spreadsheet]({raw(rel + '/' + base + '.xlsx')})** · [PSOSF file]({raw(rel + '/' + base + '.psosf')}) · [LinkedIn carousel](linkedin-carousel.pdf) · [LinkedIn post](linkedin-post.md) · [The puzzle]({story['puzzle_url']})
@@ -340,11 +420,13 @@ Claude, Anthropic's AI, wrote this solution: the PebbleScript directives in JSON
 
 {chr(10).join('- ' + c for c in story['spec_findings'])}
 
-## The directives, in PebbleScript JSON Notation
+## The directives
 
-{chr(10).join(blocks)}
+Each directive is written in the header comment of its column, exactly as below.
 
-Learn more about PebbleScript at [docs.pebblestream.com](https://docs.pebblestream.com). `tools/build.clj` turns these into the textual PebbleScript stored in the workbook, with the official converter in the [PSOSF libraries](https://github.com/GeorgetownSoftwareHouse/pebble-stream-psosf).
+{(chr(10) * 2).join(blocks)}
+
+Learn more about PebbleScript at [docs.pebblestream.com](https://docs.pebblestream.com). Claude wrote these directives in PebbleScript JSON Notation (`source/pebblescript.json`), and `tools/build.clj` turned them into this text with the official converter in the [PSOSF libraries](https://github.com/GeorgetownSoftwareHouse/pebble-stream-psosf).
 """
     (day_dir / "README.md").write_text(text)
     print(f"Wrote {day_dir}/README.md")
