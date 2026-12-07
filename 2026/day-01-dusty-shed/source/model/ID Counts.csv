@@ -1,0 +1,7 @@
+"How many containers carry each ID.
+pebblestream:from(""Tallied IDs"")
+pebblestream:group(""container id"")
+pebblestream:sum(""sightings"", ""count"")",
+number,number
+,
+container id,count

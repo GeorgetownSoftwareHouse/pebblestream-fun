@@ -1,0 +1,414 @@
+"""Renders a day's LinkedIn carousel (PDF), its post text (Markdown) and the
+"How to install Zen" image, README and the repository index for one puzzle,
+from the puzzle folder's source/story.json and source/pebblescript.json.
+
+    python3 tools/render.py all 2026/day-01-dusty-shed
+    python3 tools/render.py index .
+
+Each puzzle folder holds its own deliverables:
+    README.md, <slug>.xlsx, <slug>.psosf, linkedin-post.md,
+    linkedin-carousel.pdf, how-to-install-zen.png, and source/.
+
+Needs Playwright with Chromium (or Google Chrome) and the Inter font.
+"""
+import html
+import json
+import os
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+REPO_URL = os.environ.get("PUZZLES_REPO_URL", "https://github.com/GeorgetownSoftwareHouse/pebblestream-fun")
+ZEN_URL = "https://appsource.microsoft.com/product/office/WA200006982"
+
+NAVY, CREAM, ORANGE, INK, MUTED, RULE = "#0F2A45", "#F5F4EF", "#E8742A", "#1B2733", "#5B6B7A", "#D9D6CC"
+
+BASE_CSS = f"""
+* {{ box-sizing: border-box; margin: 0; padding: 0; }}
+body {{ font-family: Inter, 'Inter Display', sans-serif; color: {INK}; }}
+.slide {{ width: 1280px; height: 720px; padding: 72px 88px; background: {CREAM};
+          position: relative; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; }}
+.slide.dark {{ background: {NAVY}; color: {CREAM}; }}
+.kicker {{ font-size: 22px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: {ORANGE}; }}
+h1 {{ font-size: 68px; line-height: 1.05; font-weight: 700; letter-spacing: -.02em; margin-top: 20px; }}
+h2 {{ font-size: 46px; line-height: 1.1; font-weight: 700; letter-spacing: -.015em; margin-top: 14px; }}
+p.lead {{ font-size: 30px; line-height: 1.35; margin-top: 28px; max-width: 1000px; }}
+.muted {{ color: {MUTED}; }}
+.dark .muted {{ color: #AFC0D0; }}
+.foot {{ position: absolute; left: 88px; right: 88px; bottom: 44px; display: flex; justify-content: space-between;
+         font-size: 18px; color: {MUTED}; z-index: 2; }}
+.dark .foot {{ color: #DCE6F0; }}
+.pebble {{ display: inline-block; width: 14px; height: 14px; border-radius: 50% 45% 55% 50%; background: {ORANGE}; margin-right: 10px; vertical-align: middle; }}
+ul.items {{ list-style: none; margin-top: 30px; }}
+ul.items li {{ font-size: 28px; line-height: 1.35; padding: 14px 0 14px 34px; border-top: 1px solid {RULE}; position: relative; }}
+ul.items li:before {{ content: ""; position: absolute; left: 0; top: 27px; width: 14px; height: 14px; border-radius: 50%; background: {ORANGE}; }}
+pre {{ font-family: 'DejaVu Sans Mono', monospace; font-size: 21px; line-height: 1.45; background: {NAVY}; color: {CREAM};
+       padding: 28px 34px; border-radius: 14px; margin-top: 26px; white-space: pre-wrap; }}
+pre .k {{ color: #FFB27A; }} pre .s {{ color: #9FD3FF; }}
+.flow {{ margin-top: 34px; flex: 1; }}
+.cta-steps {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 40px; }}
+.cta-steps div {{ background: #16385A; border-radius: 14px; padding: 26px 24px; font-size: 24px; line-height: 1.3; }}
+.cta-steps b {{ display: block; color: {ORANGE}; font-size: 40px; margin-bottom: 10px; }}
+.big-pebble {{ position: absolute; right: -60px; bottom: -90px; width: 460px; height: 400px;
+               border-radius: 52% 48% 46% 54% / 58% 52% 48% 42%; background: {ORANGE}; opacity: .95; }}
+.big-pebble.two {{ right: 330px; bottom: -150px; width: 260px; height: 230px; background: #2B6CB0; opacity: .9; }}
+.url {{ font-size: 26px; font-weight: 600; color: {ORANGE}; margin-top: 34px; }}
+"""
+
+
+def esc(s):
+    return html.escape(str(s))
+
+
+def json_highlight(items):
+    """Pretty-print JSON Notation directives with light syntax colouring."""
+    lines = []
+    for d in items:
+        text = json.dumps(d, ensure_ascii=False)
+        text = esc(text)
+        text = text.replace("&quot;directive&quot;", '<span class="k">&quot;directive&quot;</span>')
+        lines.append(text)
+    return "[\n  " + ",\n  ".join(lines) + "\n]"
+
+
+def flow_svg(worksheets, edges):
+    """Left-to-right dependency map: columns by depth, boxes per worksheet."""
+    names = [w["name"] for w in worksheets]
+    depth = {n: 0 for n in names}
+    for _ in names:
+        for a, b in edges:
+            depth[b] = max(depth[b], depth[a] + 1)
+    cols = {}
+    for n in names:
+        cols.setdefault(depth[n], []).append(n)
+    ncol = max(cols) + 1
+    W, H, bw, bh = 1100, 400, 175, 64
+    gap = (W - ncol * bw) / max(ncol - 1, 1)
+    pos = {}
+    for c, ns in cols.items():
+        for i, n in enumerate(ns):
+            y = (H / (len(ns) + 1)) * (i + 1) - bh / 2
+            pos[n] = (c * (bw + gap), y)
+    parts = [f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" xmlns="http://www.w3.org/2000/svg">',
+             f'<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">'
+             f'<path d="M0,0 L10,5 L0,10 z" fill="{MUTED}"/></marker></defs>']
+    for a, b in edges:
+        (x1, y1), (x2, y2) = pos[a], pos[b]
+        sx, sy, ex, ey = x1 + bw, y1 + bh / 2, x2, y2 + bh / 2
+        mx = (sx + ex) / 2
+        parts.append(f'<path d="M{sx},{sy} C{mx},{sy} {mx},{ey} {ex - 2},{ey}" fill="none" stroke="{MUTED}" stroke-width="2.5" marker-end="url(#a)"/>')
+    first, last = names[0], names[-1]
+    for n, (x, y) in pos.items():
+        fill = ORANGE if n in (first, last) else "#FFFFFF"
+        txt = "#FFFFFF" if n in (first, last) else INK
+        parts.append(f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="12" fill="{fill}" stroke="{NAVY if fill == "#FFFFFF" else fill}" stroke-width="2"/>')
+        parts.append(f'<text x="{x + bw / 2}" y="{y + bh / 2 + 7}" text-anchor="middle" font-family="Inter" font-size="19" font-weight="600" fill="{txt}">{esc(n)}</text>')
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def carousel_html(story, notation):
+    y, d = story["year"], story["day"]
+    tag = f"{y} · Day {d}"
+    total = 7
+    foot = lambda i, dark=False: (f'<div class="foot"><span><span class="pebble"></span>Pebble Stream · solved by Claude</span>'
+                                 f'<span>{i} / {total}</span></div>')
+    hl = story["highlight"]
+    items = [x for x in notation[hl["worksheet"]][hl["column"]] if "directive" in x]
+    ws_count = len(story["worksheets"])
+    slides = []
+    slides.append(f"""<section class="slide dark">
+      <div class="kicker">Advent of Code {tag}</div>
+      <h1>{esc(story['title'])},<br>solved in a spreadsheet.</h1>
+      <p class="lead muted">Claude wrote every directive in PebbleScript JSON Notation and built the PSOSF file. A daily test of our specifications, in public.</p>
+      <div class="big-pebble two"></div><div class="big-pebble"></div>
+      {foot(1)}</section>""")
+    slides.append(f"""<section class="slide">
+      <div class="kicker">The puzzle</div>
+      <h2>{esc(story['one_liner'])}</h2>
+      <p class="lead muted">{esc(story['hook'])}</p>
+      {foot(2)}</section>""")
+    slides.append(f"""<section class="slide">
+      <div class="kicker">The plan · {ws_count} worksheets</div>
+      <h2>Each worksheet does one thing.</h2>
+      <div class="flow">{flow_svg(story['worksheets'], story['flow'])}</div>
+      {foot(3)}</section>""")
+    slides.append(f"""<section class="slide">
+      <div class="kicker">{esc(hl['worksheet'])}</div>
+      <h2>{esc(hl['caption'])}</h2>
+      <pre>{json_highlight(items)}</pre>
+      {foot(4)}</section>""")
+    slides.append(f"""<section class="slide">
+      <div class="kicker">Checks and tests</div>
+      <h2>An answer you can trust, not just an answer.</h2>
+      <ul class="items">{''.join(f'<li>{esc(c)}</li>' for c in story['checks'])}</ul>
+      {foot(5)}</section>""")
+    slides.append(f"""<section class="slide">
+      <div class="kicker">What the specs taught us</div>
+      <h2>{esc(story['lesson'])}</h2>
+      <ul class="items">{''.join(f'<li>{esc(c)}</li>' for c in story['spec_findings'])}</ul>
+      {foot(6)}</section>""")
+    slides.append(f"""<section class="slide dark">
+      <div class="kicker">Run it yourself</div>
+      <h2>Bring your own puzzle input.</h2>
+      <div class="cta-steps">
+        <div><b>1</b>Download the .xlsx from GitHub</div>
+        <div><b>2</b>Open it in Excel, desktop or web</div>
+        <div><b>3</b>Add the free Pebble Stream Zen add-in</div>
+        <div><b>4</b>Paste your input, then Execute</div>
+      </div>
+      <div class="url">{esc(REPO_URL.replace('https://', ''))}</div>
+      {foot(7)}</section>""")
+    return f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{BASE_CSS}@page {{ size: 1280px 720px; margin: 0; }}</style></head><body>{''.join(slides)}</body></html>"
+
+
+def post_text(story):
+    y, d = story["year"], story["day"]
+    folder = f"{REPO_URL}/tree/main/{rel_dir(story)}"
+    return f"""Advent of Code {y}, Day {d}: {story['title']}, solved in a spreadsheet. The twist: Claude, Anthropic's AI, wrote the solution.
+
+The puzzle: {story['one_liner']}
+
+{story['hook']} Claude wrote the logic as PebbleScript directives in JSON Notation, built the workbook as a PSOSF file, and checked it with our open-source PSOSF libraries. It takes {len(story['worksheets'])} worksheets, each doing one thing.
+
+What the specs taught us today: {story['lesson']}
+
+We're not racing anyone. Solutions go up a day late, with made-up sample data, never puzzle inputs or answers.
+
+Download the spreadsheet, add the free Zen add-in, paste your own input and run it: {folder}
+
+How to install Zen is in the first comment.
+
+#AdventOfCode #Excel #AI #PebbleStream
+"""
+
+
+def render_carousel(day_dir):
+    day_dir, story, notation = load(day_dir)
+    page = carousel_html(story, notation)
+    (day_dir / "carousel.html").write_text(page)
+    with sync_playwright() as p:
+        b = launch(p)
+        pg = b.new_page(viewport={"width": 1280, "height": 720})
+        pg.set_content(page, wait_until="load")
+        pg.pdf(path=str(day_dir / "linkedin-carousel.pdf"), width="1280px", height="720px", print_background=True)
+        b.close()
+    (day_dir / "carousel.html").unlink()
+    (day_dir / "linkedin-post.md").write_text(post_text(story))
+    print(f"Wrote {day_dir}/linkedin-carousel.pdf and {day_dir}/linkedin-post.md")
+
+
+PS_ORANGE, PS_LIGHT_BLUE, PS_DARK_BLUE = "#FF9E00", "#007EFF", "#051C9B"
+LOGO_DIR = Path(__file__).resolve().parent.parent / "assets" / "brand"
+
+
+def logo_tag(name, height):
+    """An <img> for assets/brand/<name>.svg or .png, or nothing if the file isn't there."""
+    import base64
+    for ext, mime in (("svg", "image/svg+xml"), ("png", "image/png")):
+        f = LOGO_DIR / f"{name}.{ext}"
+        if f.exists():
+            data = base64.b64encode(f.read_bytes()).decode()
+            return f'<img src="data:{mime};base64,{data}" style="height:{height}px">'
+    return ""
+
+
+def install_html(story):
+    steps = [
+        ("Download", f"Get {story['slug']}.xlsx from this puzzle's folder in the pebblestream-fun repository on GitHub."),
+        ("Open in Excel", "Desktop or Excel on the web. If Excel shows Protected View, click Enable Editing."),
+        ("Add Zen", "Home → Add-ins → search “Pebble Stream Zen” → Add. Or install it from Microsoft AppSource."),
+        ("Sign up free", "Open Zen and sign up with your email. Enter the code we email you."),
+        ("Run it", "Paste your puzzle input into the input worksheet. In Zen, click Validate, then Execute."),
+    ]
+    rows = "".join(f'<div class="st"><div class="n">{i}</div><div><h3>{esc(t)}</h3><p>{esc(x)}</p></div></div>'
+                   for i, (t, x) in enumerate(steps, 1))
+    brand = logo_tag("pebble-stream-logo", 64)
+    zen = logo_tag("zen-logo", 96)
+    css = BASE_CSS + f"""
+    body {{ font-family: Gibson, Inter, sans-serif; }}
+    .card {{ width: 1080px; height: 1350px; padding: 72px 84px; background: #FFFFFF; display: flex; flex-direction: column;
+             position: relative; border-top: 18px solid {PS_ORANGE}; }}
+    .top {{ display: flex; justify-content: space-between; align-items: center; min-height: 64px; }}
+    .kicker {{ color: {PS_LIGHT_BLUE}; }}
+    h1 {{ color: {PS_DARK_BLUE}; }}
+    .st {{ display: flex; gap: 30px; align-items: flex-start; padding: 18px 0; border-top: 1px solid #E3E7F2; }}
+    .n {{ flex: none; width: 76px; height: 76px; border-radius: 50% 46% 54% 48% / 52% 56% 44% 48%; background: {PS_ORANGE};
+          color: {PS_DARK_BLUE}; font-size: 38px; font-weight: 700; display: flex; align-items: center; justify-content: center; }}
+    h3 {{ font-size: 36px; font-weight: 700; color: {PS_DARK_BLUE}; }}
+    .st p {{ font-size: 26px; line-height: 1.35; margin-top: 8px; color: #1B2440; }}
+    .bottom {{ margin-top: auto; background: {PS_DARK_BLUE}; color: #FFFFFF; border-radius: 16px; padding: 28px 32px;
+               font-size: 25px; line-height: 1.4; }}
+    .bottom b {{ color: {PS_ORANGE}; }}
+    .bottom span {{ color: #9CC8FF; }}"""
+    return f"""<!DOCTYPE html><html><head><meta charset='utf-8'><style>{css}</style></head><body>
+    <div class="card">
+      <div class="top"><div>{brand}</div><div>{zen}</div></div>
+      <div class="kicker" style="margin-top:22px">{esc(story['year'])} · Day {esc(story['day'])} · {esc(story['title'])}</div>
+      <h1 style="font-size:58px">How to install Zen<br>and run this puzzle</h1>
+      <div style="margin-top:24px">{rows}</div>
+      <div class="bottom"><b>Zen Only is free.</b> The spreadsheet runs in your browser.<br>
+      <span>Get Zen on Microsoft AppSource: “Pebble Stream Zen for Excel”</span><br>
+      Learn PebbleScript at <b>docs.pebblestream.com</b></div>
+    </div></body></html>"""
+
+
+def render_install(day_dir):
+    day_dir, story, _ = load(day_dir)
+    out = str(day_dir / "how-to-install-zen.png")
+    with sync_playwright() as p:
+        b = launch(p)
+        pg = b.new_page(viewport={"width": 1080, "height": 1350})
+        pg.set_content(install_html(story), wait_until="load")
+        pg.screenshot(path=out, clip={"x": 0, "y": 0, "width": 1080, "height": 1350})
+        b.close()
+    print(f"Wrote {out}")
+
+
+def launch(p):
+    try:
+        return p.chromium.launch()
+    except Exception:
+        return p.chromium.launch(executable_path="/usr/bin/google-chrome")
+
+
+def file_base(story):
+    return story["slug"]
+
+
+def puzzle_dir_name(story):
+    return f"day-{story['day']:02d}-{story['slug']}"
+
+
+def rel_dir(story):
+    return f"{story['year']}/{puzzle_dir_name(story)}"
+
+
+def load(day_dir):
+    day_dir = Path(day_dir)
+    story = json.loads((day_dir / "source" / "story.json").read_text())
+    notation = json.loads((day_dir / "source" / "pebblescript.json").read_text())
+    return day_dir, story, notation
+
+
+def raw(path):
+    return f"{REPO_URL}/raw/main/{path}"
+
+
+def render_day_readme(day_dir):
+    day_dir, story, notation = load(day_dir)
+    y, d, base = story["year"], story["day"], file_base(story)
+    rel = rel_dir(story)
+    rows = "\n".join(f"| {w['name']} | {w['role']} |" for w in story["worksheets"])
+    blocks = []
+    for ws in [w["name"] for w in story["worksheets"]]:
+        cols = notation.get(ws, {})
+        for col, items in cols.items():
+            ds = [i for i in items if "directive" in i]
+            if ds:
+                body = ",\n  ".join(json.dumps(i, ensure_ascii=False) for i in ds)
+                blocks.append(f"**{ws}**, column `{col}`\n\n```json\n[\n  {body}\n]\n```")
+    text = f"""# {y} · Day {d}: {story['title']}
+
+**[Download the spreadsheet]({raw(rel + '/' + base + '.xlsx')})** · [PSOSF file]({raw(rel + '/' + base + '.psosf')}) · [LinkedIn carousel](linkedin-carousel.pdf) · [LinkedIn post](linkedin-post.md) · [The puzzle]({story['puzzle_url']})
+
+![How to install Zen and run this puzzle](how-to-install-zen.png)
+
+{story['one_liner']} {story['hook']}
+
+Claude, Anthropic's AI, wrote this solution: the PebbleScript directives in JSON Notation (`source/pebblescript.json`), the worksheets (`source/model/`), and the tests. The spreadsheet holds made-up sample data, never a real puzzle input or answer.
+
+## Run it
+
+1. [Download the spreadsheet]({raw(rel + '/' + base + '.xlsx')}) and open it in Excel, desktop or web.
+2. Add the free [Pebble Stream Zen add-in]({ZEN_URL}) and sign up with your email.
+3. Paste your own puzzle input into **{story['worksheets'][0]['name']}**, replacing the sample data.
+4. In Zen, click **Validate**, then **Execute**. The answers appear in **{story['worksheets'][-1]['name']}**.
+
+## How it works
+
+| Worksheet | What it does |
+| --- | --- |
+{rows}
+
+**Checks and tests**
+
+{chr(10).join('- ' + c for c in story['checks'])}
+
+**What the specs taught us:** {story['lesson']}
+
+{chr(10).join('- ' + c for c in story['spec_findings'])}
+
+## The directives, in PebbleScript JSON Notation
+
+{chr(10).join(blocks)}
+
+Learn more about PebbleScript at [docs.pebblestream.com](https://docs.pebblestream.com). `tools/build.clj` turns these into the textual PebbleScript stored in the workbook, with the official converter in the [PSOSF libraries](https://github.com/GeorgetownSoftwareHouse/pebble-stream-psosf).
+"""
+    (day_dir / "README.md").write_text(text)
+    print(f"Wrote {day_dir}/README.md")
+
+
+def render_index(root):
+    root = Path(root)
+    stories = sorted((json.loads(p.read_text()) for p in root.glob("*/day-*/source/story.json")),
+                     key=lambda s: (s["year"], s["day"]))
+    rows = []
+    for s in stories:
+        rel = rel_dir(s)
+        rows.append(f"| {s['year']} · Day {s['day']} | [{s['title']}]({rel}) | "
+                    f"[Spreadsheet]({raw(rel + '/' + file_base(s) + '.xlsx')}) | [Carousel]({rel}/linkedin-carousel.pdf) | [Puzzle]({s['puzzle_url']}) |")
+    text = f"""# Pebble Stream Puzzles
+
+Puzzles solved in Excel spreadsheets with [Pebble Stream](https://www.pebblestream.com): no VBA, no lookup formulas, just worksheets and PebbleScript directives. Download any solution and run it in Excel with the free Zen add-in.
+
+**The twist:** Claude, Anthropic's AI, writes every solution. Each one is a public test of two open specifications: PebbleScript JSON Notation, the structured form of our directives that AI agents read and write, and PSOSF, the Pebble Stream Open Spreadsheet Format.
+
+New to Advent of Code, or wondering why we're doing this? Read [Advent of Code, Solved in a Spreadsheet](about-advent-of-code.md).
+
+| Puzzle | Title | Download | LinkedIn | Original |
+| --- | --- | --- | --- | --- |
+{chr(10).join(reversed(rows))}
+
+## Run a solution in four steps
+
+Each puzzle folder has its own how-to image, with these steps.
+
+1. Download a puzzle's spreadsheet from the table above and open it in Excel, desktop or web.
+2. Add the free [Pebble Stream Zen add-in]({ZEN_URL}): **Home → Add-ins**, search for "Pebble Stream Zen", then **Add**.
+3. Sign up in Zen with your email.
+4. Paste your own puzzle input into the spreadsheet's first worksheet, then click **Validate** and **Execute** in Zen.
+
+## What's in each puzzle folder
+
+Every puzzle has its own folder, named for the puzzle: `YEAR/day-NN-puzzle-name/`.
+
+- `puzzle-name.xlsx`: the solution spreadsheet to open in Excel.
+- `puzzle-name.psosf`: the same spreadsheet as a PSOSF archive, plain text in a ZIP.
+- `linkedin-post.md` and `linkedin-carousel.pdf`: the puzzle's LinkedIn post and carousel.
+- `how-to-install-zen.png`: how to install Zen and run this puzzle.
+- `source/`: how it was made. `model/` is the archive unpacked, readable on GitHub; `pebblescript.json` holds the directives in PebbleScript JSON Notation, as Claude wrote them; `story.json` feeds the carousel and post.
+
+New to PebbleScript? Start at [docs.pebblestream.com](https://docs.pebblestream.com).
+
+Every model is checked with the official PSOSF libraries on each push.
+
+## House rules
+
+Puzzle text and puzzle inputs belong to their authors, so this repository never contains them, and never contains anyone's answers. Each spreadsheet holds made-up sample data: bring your own input. Solutions are posted a day after each puzzle unlocks. [Advent of Code](https://adventofcode.com) is a registered trademark of its creator, Eric Wastl; this project is not affiliated with it.
+
+Licensed under the [MIT License](LICENSE).
+"""
+    (root / "README.md").write_text(text)
+    print(f"Wrote {root}/README.md")
+
+
+if __name__ == "__main__":
+    cmd, arg = sys.argv[1], sys.argv[2]
+    def render_all(day_dir):
+        render_carousel(day_dir)
+        render_install(day_dir)
+        render_day_readme(day_dir)
+    {"all": render_all, "carousel": render_carousel, "install": render_install,
+     "readme": render_day_readme, "index": render_index}[cmd](arg)

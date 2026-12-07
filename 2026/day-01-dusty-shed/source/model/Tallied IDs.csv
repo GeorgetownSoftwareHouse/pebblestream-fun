@@ -1,0 +1,6 @@
+"One row per container.
+pebblestream:from(""Container IDs"")",Each container counts once.
+number,number
+,
+container id,sightings
+,psosf:=1

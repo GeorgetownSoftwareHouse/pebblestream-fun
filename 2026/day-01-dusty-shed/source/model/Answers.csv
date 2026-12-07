@@ -1,0 +1,8 @@
+Part 1: product of the three most common IDs.,Part 2: product of the three least common IDs.,"pebblestream:fail
+TRUE when the input has fewer than three distinct IDs.","pebblestream:warn
+TRUE when the 3rd and 4th most common IDs share a count, so the tie-break decided part 1.","pebblestream:warn
+TRUE when the 3rd and 4th least common IDs share a count, so the tie-break decided part 2."
+number,number,boolean,boolean,boolean
+,,,,
+part 1 answer,part 2 answer,too few distinct ids,part 1 tie at cutoff,part 2 tie at cutoff
+"psosf:=INDEX('Most Common'!A:A,2)*INDEX('Most Common'!A:A,3)*INDEX('Most Common'!A:A,4)","psosf:=INDEX('Least Common'!A:A,2)*INDEX('Least Common'!A:A,3)*INDEX('Least Common'!A:A,4)",psosf:=COUNT('ID Counts'!A:A)<3,"psosf:=AND(COUNT('ID Counts'!A:A)>3,INDEX('Most Common'!B:B,4)=INDEX('Most Common'!B:B,5))","psosf:=AND(COUNT('ID Counts'!A:A)>3,INDEX('Least Common'!B:B,4)=INDEX('Least Common'!B:B,5))"

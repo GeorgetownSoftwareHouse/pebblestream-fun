@@ -1,0 +1,5 @@
+{
+  "description": "IDs 3 and 4 tie for third most common, so the tie-break decides part 1.",
+  "expect": "warn",
+  "message": "part 1 tie at cutoff"
+}

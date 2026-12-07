@@ -1,0 +1,6 @@
+"Least common first. Ties go to the smaller ID.
+pebblestream:from(""ID Counts"")
+pebblestream:sort(""count"", ""container id"")",
+number,number
+,
+container id,count

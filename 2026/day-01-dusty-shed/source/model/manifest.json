@@ -1,0 +1,14 @@
+{
+  "description": "Advent of Code 2026, Day 1 (Dusty Shed): counts how often each container ID appears and multiplies the three most common IDs (part 1) and the three least common IDs (part 2). Paste your own puzzle input into Container IDs. Warns when a tie at the top-three cutoff decides an answer.",
+  "format": "psosf",
+  "format-version": "1.1",
+  "name": "Dusty Shed (2026 Day 1)",
+  "sheets": [
+    "Container IDs",
+    "Tallied IDs",
+    "ID Counts",
+    "Most Common",
+    "Least Common",
+    "Answers"
+  ]
+}

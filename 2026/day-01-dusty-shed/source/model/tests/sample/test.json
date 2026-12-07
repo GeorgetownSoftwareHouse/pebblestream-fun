@@ -1,0 +1,4 @@
+{
+  "description": "Counts rank the IDs; both answers multiply the right three.",
+  "expect": "pass"
+}

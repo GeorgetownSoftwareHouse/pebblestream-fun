@@ -1,0 +1,77 @@
+{
+  "slug": "dusty-shed",
+  "year": 2026,
+  "day": 1,
+  "title": "Dusty Shed",
+  "puzzle_url": "https://adventofcode.com/2026/day/1",
+  "one_liner": "Count how often each container ID appears, then multiply the three most common IDs. Part 2 multiplies the three least common.",
+  "hook": "No VBA. No lookup formulas. Not one COUNTIF.",
+  "worksheets": [
+    {
+      "name": "Container IDs",
+      "role": "Your puzzle input, one ID per row. Data only."
+    },
+    {
+      "name": "Tallied IDs",
+      "role": "One row per container, each counted once."
+    },
+    {
+      "name": "ID Counts",
+      "role": "group and sum: one row per ID with its count."
+    },
+    {
+      "name": "Most Common",
+      "role": "sort: largest count first, ties to the larger ID."
+    },
+    {
+      "name": "Least Common",
+      "role": "sort: smallest count first, ties to the smaller ID."
+    },
+    {
+      "name": "Answers",
+      "role": "Multiplies the top three, with fail and warn checks."
+    }
+  ],
+  "flow": [
+    [
+      "Container IDs",
+      "Tallied IDs"
+    ],
+    [
+      "Tallied IDs",
+      "ID Counts"
+    ],
+    [
+      "ID Counts",
+      "Most Common"
+    ],
+    [
+      "ID Counts",
+      "Least Common"
+    ],
+    [
+      "Most Common",
+      "Answers"
+    ],
+    [
+      "Least Common",
+      "Answers"
+    ]
+  ],
+  "highlight": {
+    "worksheet": "ID Counts",
+    "column": "container id",
+    "caption": "The worksheet that does the work, in PebbleScript JSON Notation."
+  },
+  "checks": [
+    "fail stops the run when there are fewer than three distinct IDs.",
+    "warn flags a tie at the top-three cutoff that decided an answer.",
+    "Three tests travel inside the file: sample answers, a tie, too few IDs."
+  ],
+  "lesson": "PebbleScript is declarative: on any one worksheet, sort always runs before group. So ranking the counts takes its own worksheet.",
+  "spec_findings": [
+    "One-column worksheets need an empty formatting line, not a comma.",
+    "manifest.json must be in canonical JSON form.",
+    "JSON Notation needed a text converter; the PSOSF library now has one."
+  ]
+}

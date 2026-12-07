@@ -1,0 +1,5 @@
+{
+  "description": "Two distinct IDs cannot give three to multiply.",
+  "expect": "fail",
+  "message": "too few distinct ids"
+}

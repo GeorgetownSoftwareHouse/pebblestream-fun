@@ -1,0 +1,65 @@
+{
+  "Container IDs": {
+    "container id": [
+      {"comment": "Your puzzle input: paste one container ID per row."},
+      {"directive": "not-blank"},
+      {"directive": "allowed-values", "values": [">=0"]}
+    ]
+  },
+  "Tallied IDs": {
+    "container id": [
+      {"comment": "One row per container."},
+      {"directive": "from", "sheets": ["Container IDs"]}
+    ],
+    "sightings": [
+      {"comment": "Each container counts once."}
+    ]
+  },
+  "ID Counts": {
+    "container id": [
+      {"comment": "How many containers carry each ID."},
+      {"directive": "from", "sheets": ["Tallied IDs"]},
+      {"directive": "group", "columns": ["container id"]},
+      {"directive": "sum", "column": "sightings", "new-column": "count"}
+    ],
+    "count": []
+  },
+  "Most Common": {
+    "container id": [
+      {"comment": "Most common first. Ties go to the larger ID."},
+      {"directive": "from", "sheets": ["ID Counts"]},
+      {"directive": "sort", "columns": [{"column": "count", "order": "desc"},
+                                        {"column": "container id", "order": "desc"}]}
+    ],
+    "count": []
+  },
+  "Least Common": {
+    "container id": [
+      {"comment": "Least common first. Ties go to the smaller ID."},
+      {"directive": "from", "sheets": ["ID Counts"]},
+      {"directive": "sort", "columns": [{"column": "count"},
+                                        {"column": "container id"}]}
+    ],
+    "count": []
+  },
+  "Answers": {
+    "part 1 answer": [
+      {"comment": "Part 1: product of the three most common IDs."}
+    ],
+    "part 2 answer": [
+      {"comment": "Part 2: product of the three least common IDs."}
+    ],
+    "too few distinct ids": [
+      {"directive": "fail"},
+      {"comment": "TRUE when the input has fewer than three distinct IDs."}
+    ],
+    "part 1 tie at cutoff": [
+      {"directive": "warn"},
+      {"comment": "TRUE when the 3rd and 4th most common IDs share a count, so the tie-break decided part 1."}
+    ],
+    "part 2 tie at cutoff": [
+      {"directive": "warn"},
+      {"comment": "TRUE when the 3rd and 4th least common IDs share a count, so the tie-break decided part 2."}
+    ]
+  }
+}

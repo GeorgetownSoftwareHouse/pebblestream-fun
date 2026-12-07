@@ -1,0 +1,17 @@
+name: Check models
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Get the PSOSF tools
+        run: git clone -q --depth 1 https://github.com/GeorgetownSoftwareHouse/pebble-stream-psosf.git .psosf-lib
+      - name: Check every model
+        run: |
+          for m in */day-*/source/model; do
+            node .psosf-lib/skills/psosf/scripts/psosf.mjs check "$m"
+          done
