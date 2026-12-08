@@ -1,0 +1,12 @@
+Want to try it yourself? Solve the puzzles your own way in Zen: build your own spreadsheet with PebbleScript, then compare it with ours. Fewer worksheets, different directives or clever checks are all fair game, so share what you come up with in the comments.
+
+How to install Zen and run this puzzle (image above):
+
+1. Download dusty-shed.xlsx: https://github.com/GeorgetownSoftwareHouse/pebblestream-fun/tree/main/2026/day-01-dusty-shed
+2. Open it in Excel, desktop or web.
+3. Add the free Zen add-in: Home → Add-ins → search "Pebble Stream Zen" → Add. Or get it on Microsoft AppSource: https://appsource.microsoft.com/product/office/WA200006982
+4. Sign up in Zen with your email.
+5. Paste your puzzle input into Container IDs, then click Validate and Execute.
+
+New to PebbleScript? https://docs.pebblestream.com
+Why we're doing this: https://github.com/GeorgetownSoftwareHouse/pebblestream-fun/blob/main/about-advent-of-code.md

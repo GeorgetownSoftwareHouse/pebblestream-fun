@@ -262,24 +262,58 @@ def carousel_html(day_dir, story, notation):
 
 
 def post_text(story):
+    """A starting draft, written for reach on LinkedIn: a first line for a finance and
+    Excel audience, no links in the post (they cut reach), and a reason to save.
+    A hand-written source/linkedin-post.md replaces it."""
     y, d = story["year"], story["day"]
-    folder = f"{REPO_URL}/tree/main/{rel_dir(story)}"
-    return f"""Advent of Code {y}, Day {d}: {story['title']}, solved in a spreadsheet. The twist: Claude, Anthropic's AI, wrote the solution.
+    return f"""A spreadsheet just solved another programming puzzle. No VBA, no macros, no lookup formulas.
 
-The puzzle: {story['one_liner']}
+Day {d} of Advent of Code {y}, {story['title']}: {story['one_liner']}
 
-{story['hook']} Claude wrote the logic as PebbleScript directives in JSON Notation, built the workbook as a PSOSF file, and checked it with our open-source PSOSF libraries. It takes {len(story['worksheets'])} worksheets, each doing one thing.
+{story['hook']} It takes {len(story['worksheets'])} worksheets, each doing one thing. The carousel walks through them, with every directive in plain English.
 
-What the specs taught us today: {story['lesson']}
+The twist: Claude, Anthropic's AI, writes every solution, as a public test of our PebbleScript and PSOSF specifications. What the specs taught us today: {story['lesson']}
 {chr(10) + story['verified'] + chr(10) if story.get('verified') else ''}
-We're not racing anyone. Solutions go up after each puzzle unlocks, with made-up sample data, never puzzle inputs or answers.
+Save this for the next time someone tells you Excel can't do real logic.
 
-Download the spreadsheet, add the free Zen add-in, paste your own input and run it: {folder}
+The spreadsheet, how to install Zen, and the earlier puzzles are in the first comment.
 
-How to install Zen is in the first comment.
-
-#AdventOfCode #Excel #AI #PebbleStream
+#Excel #FinancialModeling #AdventOfCode #PebbleStream
 """
+
+
+def comment_text(day_dir, story):
+    """The first comment: an invitation, how to run the puzzle, and links to the
+    earlier puzzles' posts (from each story.json's linkedin_url)."""
+    root = Path(day_dir).resolve().parent.parent
+    folder = f"{REPO_URL}/tree/main/{rel_dir(story)}"
+    earlier = []
+    for p in sorted(root.glob("*/day-*/source/story.json")):
+        s = json.loads(p.read_text())
+        if (s["year"], s["day"]) < (story["year"], story["day"]):
+            url = s.get("linkedin_url") or f"{REPO_URL}/tree/main/{rel_dir(s)}"
+            earlier.append(f"Day {s['day']}, {s['title']}: {url}")
+    earlier_text = ("\n\nEarlier puzzles:\n" + "\n".join(earlier)) if earlier else ""
+    first_sheet = story["worksheets"][0]["name"]
+    return f"""Want to try it yourself? Solve the puzzles your own way in Zen: build your own spreadsheet with PebbleScript, then compare it with ours. Fewer worksheets, different directives or clever checks are all fair game, so share what you come up with in the comments.
+
+How to install Zen and run this puzzle (image above):
+
+1. Download {story['slug']}.xlsx: {folder}
+2. Open it in Excel, desktop or web.
+3. Add the free Zen add-in: Home → Add-ins → search "Pebble Stream Zen" → Add. Or get it on Microsoft AppSource: {ZEN_URL}
+4. Sign up in Zen with your email.
+5. Paste your puzzle input into {first_sheet}, then click Validate and Execute.{earlier_text}
+
+New to PebbleScript? https://docs.pebblestream.com
+Why we're doing this: {REPO_URL}/blob/main/about-advent-of-code.md
+"""
+
+
+def render_comment(day_dir):
+    day_dir, story, _ = load(day_dir)
+    (day_dir / "linkedin-comment.md").write_text(comment_text(day_dir, story))
+    print(f"Wrote {day_dir}/linkedin-comment.md")
 
 
 def render_carousel(day_dir):
@@ -490,7 +524,7 @@ Every puzzle has its own folder, named for the puzzle: `YEAR/day-NN-puzzle-name/
 
 - `puzzle-name.xlsx`: the solution spreadsheet to open in Excel.
 - `puzzle-name.psosf`: the same spreadsheet as a PSOSF archive, plain text in a ZIP.
-- `puzzle-name-carousel.pdf` and `linkedin-post.md`: the puzzle's LinkedIn carousel and post.
+- `puzzle-name-carousel.pdf`, `linkedin-post.md` and `linkedin-comment.md`: the puzzle's LinkedIn carousel, post and first comment.
 - `how-to-install-zen.png`: how to install Zen and run this puzzle.
 - `source/`: how it was made. `model/` is the archive unpacked, readable on GitHub; `pebblescript.json` holds the directives in PebbleScript JSON Notation, as Claude wrote them; `story.json` feeds the carousel and post.
 
@@ -513,6 +547,7 @@ if __name__ == "__main__":
     def render_all(day_dir):
         render_carousel(day_dir)
         render_install(day_dir)
+        render_comment(day_dir)
         render_day_readme(day_dir)
-    {"all": render_all, "carousel": render_carousel, "install": render_install,
+    {"all": render_all, "comment": render_comment, "carousel": render_carousel, "install": render_install,
      "readme": render_day_readme, "index": render_index}[cmd](arg)
