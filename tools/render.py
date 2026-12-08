@@ -278,7 +278,7 @@ Save this for the next time someone tells you Excel can't do real logic.
 
 The spreadsheet, how to install Zen, and the earlier puzzles are in the first comment.
 
-#Excel #FinancialModeling #AdventOfCode #PebbleStream
+#Excel #FinancialModeling #AdventOfCode #PebbleStream #fun #programming
 """
 
 
