@@ -1,0 +1,9 @@
+"Part 2: the program rearranged so every move goes as far as possible.
+pebblestream:from(""Steps"")
+pebblestream:sort(""order"", ""step"")",,,,"Where the robot is before this move: red (0) at the start, then the row above's color.","Waypoints travelled by this move, 1 to 6."
+number,text,number,number,number,number
+,,,,,
+step,color,to waypoint,order,came from,move
+,,,,psosf:=0,"psosf:=MOD(C2-E2-1,6)+1"
+,,,,psosf:=C2,"psosf:=MOD(C3-E3-1,6)+1"
+,,,,psosf:=C3,"psosf:=MOD(C4-E4-1,6)+1"

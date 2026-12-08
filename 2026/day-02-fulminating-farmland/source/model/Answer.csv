@@ -1,0 +1,5 @@
+Part 1: the total distance of the program as written.,Part 2: the total distance of the rearranged program.
+number,number
+,
+part 1 distance,part 2 distance
+psosf:=SUM(Steps!E:E),psosf:=SUM(Rearranged!F:F)

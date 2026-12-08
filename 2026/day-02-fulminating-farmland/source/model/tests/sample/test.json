@@ -1,0 +1,4 @@
+{
+  "description": "A made-up 1,000-instruction program: the distance as written, and rearranged.",
+  "expect": "pass"
+}

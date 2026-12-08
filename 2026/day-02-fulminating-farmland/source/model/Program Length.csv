@@ -1,0 +1,5 @@
+How many instructions the program holds: one per character.
+number
+
+instructions
+psosf:=LEN(Program!$A$2)

@@ -1,0 +1,5 @@
+{
+  "description": "An instruction that isn't one of the six colors stops the run.",
+  "expect": "fail",
+  "message": "not a color"
+}

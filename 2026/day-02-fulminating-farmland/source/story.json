@@ -1,0 +1,107 @@
+{
+  "slug": "fulminating-farmland",
+  "year": 2026,
+  "day": 2,
+  "title": "Fulminating Farmland",
+  "puzzle_url": "https://adventofcode.com/2026/day/2",
+  "one_liner": "A robot follows a program of colors along waypoints that repeat red, orange, yellow, green, blue, violet. How far does it travel? Part 2: rearrange the program so every move goes as far as possible.",
+  "hook": "Part 1 turns a string into rows. Part 2 turns out to be a sort.",
+  "worksheets": [
+    {
+      "name": "Program",
+      "role": "Your puzzle input: the robot's whole program in one cell. Data only."
+    },
+    {
+      "name": "Program Length",
+      "role": "How many instructions the program holds."
+    },
+    {
+      "name": "Steps",
+      "role": "generate-rows: one row per instruction, with the distance each move travels."
+    },
+    {
+      "name": "Rearranged",
+      "role": "sort: the program reordered red, violet, blue, green, yellow, orange, walked again."
+    },
+    {
+      "name": "Answer",
+      "role": "Adds up the distances for both parts."
+    }
+  ],
+  "flow": [
+    [
+      "Program",
+      "Program Length"
+    ],
+    [
+      "Program Length",
+      "Steps"
+    ],
+    [
+      "Program",
+      "Steps"
+    ],
+    [
+      "Steps",
+      "Rearranged"
+    ],
+    [
+      "Steps",
+      "Answer"
+    ],
+    [
+      "Rearranged",
+      "Answer"
+    ]
+  ],
+  "checks": [
+    "fail stops the run when an instruction isn't one of the six colors.",
+    "The sort matches the puzzle's own greedy rule on all its examples and on 20,000 random programs.",
+    "Two tests travel inside the file: a 1,000-instruction sample with both answers, and a bad color."
+  ],
+  "lesson": "Rearranging is sorting: the greedy rule means using up the same color, then stepping back one color at a time. And a two-row template lets each row read the row above.",
+  "spec_findings": [
+    "generate-rows takes a cell reference inside quotes; the reference and library showed it unquoted. A fix is proposed.",
+    "A two-row drag-down template (first row different, second repeated) carries state from row to row without lookups.",
+    "A pasted program must fit in one Excel cell: 32,767 characters at most."
+  ],
+  "directive_notes": {
+    "pebblestream:generate-rows(\"'Program Length'!$A$2\")": "Makes one row per instruction: as many rows as Program Length counts.",
+    "pebblestream:from(\"Steps\")": "Takes every instruction from Steps.",
+    "pebblestream:sort(\"order\", \"step\")": "Reorders the instructions red, violet, blue, green, yellow, orange, keeping each color's original order."
+  },
+  "highlights": [
+    {
+      "kicker": "Part 1 · Steps",
+      "worksheet": "Steps",
+      "column": "step",
+      "caption": "One directive turns a string into rows; two formulas do the rest.",
+      "extras": [
+        {
+          "code": "color:     =MID(Program!$A$2, A2, 1)",
+          "english": "Each row reads its own character of the program."
+        },
+        {
+          "code": "distance:  =MOD(C2-D2-1, 6) + 1",
+          "english": "Waypoints from here to the next of that color: always 1 to 6."
+        }
+      ]
+    },
+    {
+      "kicker": "Part 2 · Rearranged",
+      "worksheet": "Rearranged",
+      "column": "step",
+      "caption": "The Elves' trick is a sort: count backwards around the colors from red.",
+      "extras": [
+        {
+          "code": "order:     =MOD(6-C2, 6)",
+          "english": "Red 0, violet 1, blue 2, green 3, yellow 4, orange 5: same color first (6 waypoints), then one back (5)."
+        },
+        {
+          "code": "came from: =C2",
+          "english": "Each move starts from the row above's color, so the template has two rows."
+        }
+      ]
+    }
+  ]
+}

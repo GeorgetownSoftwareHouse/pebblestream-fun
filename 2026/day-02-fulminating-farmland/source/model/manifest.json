@@ -1,0 +1,13 @@
+{
+  "description": "Advent of Code 2026, Day 2 (Fulminating Farmland), both parts: splits the robot's program into one row per instruction and adds up how far each move travels along the repeating red-orange-yellow-green-blue-violet waypoints (part 1), then rearranges the program by sorting it so every move goes as far as possible and adds up again (part 2). Paste your own program into Program.",
+  "format": "psosf",
+  "format-version": "1.1",
+  "name": "Fulminating Farmland (2026 Day 2)",
+  "sheets": [
+    "Program",
+    "Program Length",
+    "Steps",
+    "Rearranged",
+    "Answer"
+  ]
+}

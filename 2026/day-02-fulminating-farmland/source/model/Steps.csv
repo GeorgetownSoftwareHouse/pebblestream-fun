@@ -1,0 +1,7 @@
+"One row per instruction.
+pebblestream:generate-rows(""'Program Length'!$A$2"")",The instruction: the color of the next waypoint to go to.,"Where that color falls in the repeating pattern: red 0, orange 1, yellow 2, green 3, blue 4, violet 5; -1 if it isn't a color.","Where the robot is now: red (0) at the start, then the previous instruction's color.","Waypoints travelled: always 1 to 6, since a waypoint of the same color is 6 ahead.","pebblestream:fail
+TRUE when an instruction isn't one of r, o, y, g, b, v.","Where this color comes in the rearranged program: red 0, violet 1, blue 2, green 3, yellow 4, orange 5."
+number,text,number,number,number,boolean,number
+,,,,,,
+step,color,to waypoint,from waypoint,distance,not a color,order
+psosf:=ROW()-1,"psosf:=MID(Program!$A$2,A2,1)","psosf:=IFERROR(FIND(B2,""roygbv"")-1,-1)","psosf:=IF(A2=1,0,IFERROR(FIND(MID(Program!$A$2,MAX(A2-1,1),1),""roygbv"")-1,0))","psosf:=MOD(C2-D2-1,6)+1",psosf:=C2<0,"psosf:=MOD(6-C2,6)"
