@@ -7,7 +7,7 @@ from the puzzle folder's source/story.json and source/pebblescript.json.
 
 Each puzzle folder holds its own deliverables:
     README.md, <slug>.xlsx, <slug>.psosf, linkedin-post.md,
-    linkedin-carousel.pdf, how-to-install-zen.png, and source/.
+    <slug>-carousel.pdf, how-to-install-zen.png, and source/.
 
 Needs Playwright with Chromium (or Google Chrome) and the Inter font.
 """
@@ -121,6 +121,13 @@ def describe(item, notes=None):
         return "If this column is TRUE on any row, the run stops with an error."
     if d == "warn":
         return "If this column is TRUE on any row, the run finishes but raises a warning."
+    if d == "generate-rows":
+        n = item["count"]
+        if isinstance(n, dict):
+            return f"Makes as many rows as the number in {n['ref']}, each filled from the row template."
+        return f"Makes {n} rows, each filled from the row template."
+    if d == "match-rows":
+        return f"Makes one row for every row of “{item['sheet']}”, each filled from the row template."
     if d == "stop":
         return "Keeps adding rows until this column turns TRUE."
     if d == "do-not-compile":
@@ -177,6 +184,11 @@ def flow_svg(worksheets, edges):
         (x1, y1), (x2, y2) = pos[a], pos[b]
         sx, sy, ex, ey = x1 + bw, y1 + bh / 2, x2, y2 + bh / 2
         mx = (sx + ex) / 2
+        if depth[b] - depth[a] > 1 and abs(sy - ey) < 1:
+            # skips a column on the same row: arc over the boxes in between
+            top = sy - bh * 1.6
+            parts.append(f'<path d="M{x1 + bw / 2},{y1} C{x1 + bw / 2},{top} {x2 + bw / 2},{top} {x2 + bw / 2},{y2 - 2}" fill="none" stroke="{MUTED}" stroke-width="2.5" marker-end="url(#a)"/>')
+            continue
         parts.append(f'<path d="M{sx},{sy} C{mx},{sy} {mx},{ey} {ex - 2},{ey}" fill="none" stroke="{MUTED}" stroke-width="2.5" marker-end="url(#a)"/>')
     first, last = names[0], names[-1]
     for n, (x, y) in pos.items():
@@ -191,12 +203,15 @@ def flow_svg(worksheets, edges):
 def carousel_html(day_dir, story, notation):
     y, d = story["year"], story["day"]
     tag = f"{y} · Day {d}"
-    total = 7
+    highlights = story.get("highlights") or [story["highlight"]]
+    total = 6 + len(highlights)
     foot = lambda i, dark=False: (f'<div class="foot"><span><span class="pebble"></span>Pebble Stream · solved by Claude</span>'
                                  f'<span>{i} / {total}</span></div>')
-    hl = story["highlight"]
-    pairs = directives_with_english(day_dir, story, notation, hl["worksheet"], hl["column"])
-    gloss = "".join(f'<div class="dl"><code>{esc(t)}</code><span>{esc(e)}</span></div>' for t, e in pairs)
+
+    def gloss_for(hl):
+        pairs = directives_with_english(day_dir, story, notation, hl["worksheet"], hl["column"])
+        pairs = pairs + [(x["code"], x["english"]) for x in hl.get("extras", [])]
+        return "".join(f'<div class="dl"><code>{esc(t)}</code><span>{esc(e)}</span></div>' for t, e in pairs)
     ws_count = len(story["worksheets"])
     slides = []
     slides.append(f"""<section class="slide dark">
@@ -215,21 +230,23 @@ def carousel_html(day_dir, story, notation):
       <h2>Each worksheet does one thing.</h2>
       <div class="flow">{flow_svg(story['worksheets'], story['flow'])}</div>
       {foot(3)}</section>""")
-    slides.append(f"""<section class="slide">
-      <div class="kicker">{esc(hl['worksheet'])}</div>
+    for k, hl in enumerate(highlights):
+        kicker = hl.get("kicker", hl["worksheet"])
+        slides.append(f"""<section class="slide">
+      <div class="kicker">{esc(kicker)}</div>
       <h2>{esc(hl['caption'])}</h2>
-      <div class="dlist">{gloss}</div>
-      {foot(4)}</section>""")
+      <div class="dlist">{gloss_for(hl)}</div>
+      {foot(4 + k)}</section>""")
     slides.append(f"""<section class="slide">
       <div class="kicker">Checks and tests</div>
       <h2>An answer you can trust, not just an answer.</h2>
       <ul class="items">{''.join(f'<li>{esc(c)}</li>' for c in story['checks'])}</ul>
-      {foot(5)}</section>""")
+      {foot(len(slides) + 1)}</section>""")
     slides.append(f"""<section class="slide">
       <div class="kicker">What the specs taught us</div>
       <h2>{esc(story['lesson'])}</h2>
       <ul class="items">{''.join(f'<li>{esc(c)}</li>' for c in story['spec_findings'])}</ul>
-      {foot(6)}</section>""")
+      {foot(len(slides) + 1)}</section>""")
     slides.append(f"""<section class="slide dark">
       <div class="kicker">Run it yourself</div>
       <h2>Bring your own puzzle input.</h2>
@@ -240,7 +257,7 @@ def carousel_html(day_dir, story, notation):
         <div><b>4</b>Paste your input, then Execute</div>
       </div>
       <div class="url">{esc(REPO_URL.replace('https://', ''))}</div>
-      {foot(7)}</section>""")
+      {foot(len(slides) + 1)}</section>""")
     return f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{BASE_CSS}@page {{ size: 1280px 720px; margin: 0; }}</style></head><body>{''.join(slides)}</body></html>"
 
 
@@ -254,8 +271,8 @@ The puzzle: {story['one_liner']}
 {story['hook']} Claude wrote the logic as PebbleScript directives in JSON Notation, built the workbook as a PSOSF file, and checked it with our open-source PSOSF libraries. It takes {len(story['worksheets'])} worksheets, each doing one thing.
 
 What the specs taught us today: {story['lesson']}
-
-We're not racing anyone. Solutions go up a day late, with made-up sample data, never puzzle inputs or answers.
+{chr(10) + story['verified'] + chr(10) if story.get('verified') else ''}
+We're not racing anyone. Solutions go up after each puzzle unlocks, with made-up sample data, never puzzle inputs or answers.
 
 Download the spreadsheet, add the free Zen add-in, paste your own input and run it: {folder}
 
@@ -273,11 +290,12 @@ def render_carousel(day_dir):
         b = launch(p)
         pg = b.new_page(viewport={"width": 1280, "height": 720})
         pg.set_content(page, wait_until="load")
-        pg.pdf(path=str(day_dir / "linkedin-carousel.pdf"), width="1280px", height="720px", print_background=True)
+        pg.pdf(path=str(day_dir / carousel_name(story)), width="1280px", height="720px", print_background=True)
         b.close()
     (day_dir / "carousel.html").unlink()
-    (day_dir / "linkedin-post.md").write_text(post_text(story))
-    print(f"Wrote {day_dir}/linkedin-carousel.pdf and {day_dir}/linkedin-post.md")
+    own = day_dir / "source" / "linkedin-post.md"
+    (day_dir / "linkedin-post.md").write_text(own.read_text() if own.exists() else post_text(story))
+    print(f"Wrote {day_dir}/{carousel_name(story)} and {day_dir}/linkedin-post.md")
 
 
 PS_ORANGE, PS_LIGHT_BLUE, PS_DARK_BLUE = "#FF9E00", "#007EFF", "#051C9B"
@@ -358,6 +376,10 @@ def file_base(story):
     return story["slug"]
 
 
+def carousel_name(story):
+    return f"{story['slug']}-carousel.pdf"
+
+
 def puzzle_dir_name(story):
     return f"day-{story['day']:02d}-{story['slug']}"
 
@@ -391,7 +413,7 @@ def render_day_readme(day_dir):
                 blocks.append(f"**{ws}**, column `{col}`\n\n| Directive | What it does |\n| --- | --- |\n{table}")
     text = f"""# {y} · Day {d}: {story['title']}
 
-**[Download the spreadsheet]({raw(rel + '/' + base + '.xlsx')})** · [PSOSF file]({raw(rel + '/' + base + '.psosf')}) · [LinkedIn carousel](linkedin-carousel.pdf) · [LinkedIn post](linkedin-post.md) · [The puzzle]({story['puzzle_url']})
+**[Download the spreadsheet]({raw(rel + '/' + base + '.xlsx')})** · [PSOSF file]({raw(rel + '/' + base + '.psosf')}) · [LinkedIn carousel]({carousel_name(story)}) · [LinkedIn post](linkedin-post.md) · [The puzzle]({story['puzzle_url']})
 
 ![How to install Zen and run this puzzle](how-to-install-zen.png)
 
@@ -440,7 +462,7 @@ def render_index(root):
     for s in stories:
         rel = rel_dir(s)
         rows.append(f"| {s['year']} · Day {s['day']} | [{s['title']}]({rel}) | "
-                    f"[Spreadsheet]({raw(rel + '/' + file_base(s) + '.xlsx')}) | [Carousel]({rel}/linkedin-carousel.pdf) | [Puzzle]({s['puzzle_url']}) |")
+                    f"[Spreadsheet]({raw(rel + '/' + file_base(s) + '.xlsx')}) | [Carousel]({rel}/{carousel_name(s)}) | [Puzzle]({s['puzzle_url']}) |")
     text = f"""# Pebble Stream Puzzles
 
 Puzzles solved in Excel spreadsheets with [Pebble Stream](https://www.pebblestream.com): no VBA, no lookup formulas, just worksheets and PebbleScript directives. Download any solution and run it in Excel with the free Zen add-in.
@@ -468,7 +490,7 @@ Every puzzle has its own folder, named for the puzzle: `YEAR/day-NN-puzzle-name/
 
 - `puzzle-name.xlsx`: the solution spreadsheet to open in Excel.
 - `puzzle-name.psosf`: the same spreadsheet as a PSOSF archive, plain text in a ZIP.
-- `linkedin-post.md` and `linkedin-carousel.pdf`: the puzzle's LinkedIn post and carousel.
+- `puzzle-name-carousel.pdf` and `linkedin-post.md`: the puzzle's LinkedIn carousel and post.
 - `how-to-install-zen.png`: how to install Zen and run this puzzle.
 - `source/`: how it was made. `model/` is the archive unpacked, readable on GitHub; `pebblescript.json` holds the directives in PebbleScript JSON Notation, as Claude wrote them; `story.json` feeds the carousel and post.
 

@@ -1,3 +1,4 @@
 .psosf-lib/
 __pycache__/
 *.html
+.psosf-deps/

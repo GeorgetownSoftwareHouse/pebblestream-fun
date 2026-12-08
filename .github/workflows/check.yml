@@ -8,10 +8,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Get the PSOSF tools
-        run: git clone -q --depth 1 https://github.com/GeorgetownSoftwareHouse/pebble-stream-psosf.git .psosf-lib
+      - name: Install Babashka
+        run: |
+          curl -sSLO https://raw.githubusercontent.com/babashka/babashka/master/install
+          sudo bash install
+      - name: Get the PSOSF library and its schema library
+        run: |
+          git clone -q --depth 1 https://github.com/GeorgetownSoftwareHouse/pebble-stream-psosf.git .psosf-lib
+          git clone -q --depth 1 --branch 0.16.4 https://github.com/metosin/malli.git .psosf-deps/malli
+          git clone -q --depth 1 https://github.com/borkdude/dynaload.git .psosf-deps/dynaload
       - name: Check every model
         run: |
+          CP=".psosf-lib/directives/src:.psosf-lib/src:.psosf-deps/malli/src:.psosf-deps/dynaload/src"
           for m in */day-*/source/model; do
-            node .psosf-lib/skills/psosf/scripts/psosf.mjs check "$m"
+            node .psosf-lib/skills/psosf/scripts/psosf.mjs pack "$m" /tmp/model.psosf
+            bb -cp "$CP" -m pebblestream.directives.cli /tmp/model.psosf
           done

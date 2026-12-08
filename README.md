@@ -8,7 +8,7 @@ New to Advent of Code, or wondering why we're doing this? Read [Advent of Code, 
 
 | Puzzle | Title | Download | LinkedIn | Original |
 | --- | --- | --- | --- | --- |
-| 2026 · Day 1 | [Dusty Shed](2026/day-01-dusty-shed) | [Spreadsheet](https://github.com/GeorgetownSoftwareHouse/pebblestream-fun/raw/main/2026/day-01-dusty-shed/dusty-shed.xlsx) | [Carousel](2026/day-01-dusty-shed/linkedin-carousel.pdf) | [Puzzle](https://adventofcode.com/2026/day/1) |
+| 2026 · Day 1 | [Dusty Shed](2026/day-01-dusty-shed) | [Spreadsheet](https://github.com/GeorgetownSoftwareHouse/pebblestream-fun/raw/main/2026/day-01-dusty-shed/dusty-shed.xlsx) | [Carousel](2026/day-01-dusty-shed/dusty-shed-carousel.pdf) | [Puzzle](https://adventofcode.com/2026/day/1) |
 
 ## Run a solution in four steps
 
@@ -25,7 +25,7 @@ Every puzzle has its own folder, named for the puzzle: `YEAR/day-NN-puzzle-name/
 
 - `puzzle-name.xlsx`: the solution spreadsheet to open in Excel.
 - `puzzle-name.psosf`: the same spreadsheet as a PSOSF archive, plain text in a ZIP.
-- `linkedin-post.md` and `linkedin-carousel.pdf`: the puzzle's LinkedIn post and carousel.
+- `puzzle-name-carousel.pdf` and `linkedin-post.md`: the puzzle's LinkedIn carousel and post.
 - `how-to-install-zen.png`: how to install Zen and run this puzzle.
 - `source/`: how it was made. `model/` is the archive unpacked, readable on GitHub; `pebblescript.json` holds the directives in PebbleScript JSON Notation, as Claude wrote them; `story.json` feeds the carousel and post.
 

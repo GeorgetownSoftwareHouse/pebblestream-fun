@@ -73,5 +73,6 @@
     "One-column worksheets need an empty formatting line, not a comma.",
     "manifest.json must be in canonical JSON form.",
     "JSON Notation needed a text converter; the PSOSF library now has one."
-  ]
+  ],
+  "verified": "Then the real test: we ran the spreadsheet in Zen on a real puzzle input, and it produced the correct answers for both parts."
 }
