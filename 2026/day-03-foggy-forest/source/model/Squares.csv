@@ -1,0 +1,7 @@
+"The pairs whose partner exists: each one is the top of a square.
+pebblestream:from(""Pairs"")
+pebblestream:join(""Pair Keys"", ""partner"", ""matched key"")",,,,Each row counts as one square.
+number,number,number,number,number
+,,,,
+y,x,right x,side,square
+,,,,psosf:=1

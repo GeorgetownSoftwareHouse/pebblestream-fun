@@ -1,0 +1,254 @@
+{
+  "Map": {
+    "row": [
+      {
+        "comment": "Your puzzle input: paste the map, one map row per worksheet row. # is a tree, . is ground."
+      },
+      {
+        "directive": "not-blank"
+      }
+    ]
+  },
+  "Map Width": {
+    "width": [
+      {
+        "comment": "How wide the map is: the length of its first row."
+      }
+    ]
+  },
+  "Map Rows": {
+    "row": [
+      {
+        "comment": "Each map row with its number, y."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Map"
+        ]
+      }
+    ],
+    "y": [
+      {
+        "comment": "The row's number, counting from 1 at the top."
+      }
+    ],
+    "uneven row": [
+      {
+        "directive": "fail"
+      },
+      {
+        "comment": "TRUE when a row isn't as wide as the first."
+      }
+    ]
+  },
+  "Columns": {
+    "x": [
+      {
+        "comment": "One row per map column, numbered from 1 at the left."
+      },
+      {
+        "directive": "generate-rows",
+        "count": {
+          "ref": "'Map Width'!$A$2"
+        }
+      }
+    ]
+  },
+  "Cells": {
+    "row": [
+      {
+        "comment": "Every position on the map: each map row paired with each column."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Map Rows"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Columns"
+        ]
+      }
+    ],
+    "y": [],
+    "x": [],
+    "cell": [
+      {
+        "comment": "What stands at this position: # or ."
+      }
+    ],
+    "not a tree or ground": [
+      {
+        "directive": "fail"
+      },
+      {
+        "comment": "TRUE when a position holds anything but # or ."
+      }
+    ]
+  },
+  "Trees": {
+    "y": [
+      {
+        "comment": "One row per tree."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Cells"
+        ]
+      },
+      {
+        "directive": "filter",
+        "conditions": [
+          {
+            "column": "cell",
+            "predicate": "#"
+          }
+        ]
+      }
+    ],
+    "x": []
+  },
+  "Right Trees": {
+    "right y": [
+      {
+        "comment": "The same trees under new names, to pair them with each other."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Trees"
+        ]
+      },
+      {
+        "directive": "header-map",
+        "mappings": [
+          {
+            "column": "y",
+            "new-column": "right y"
+          },
+          {
+            "column": "x",
+            "new-column": "right x"
+          }
+        ]
+      }
+    ],
+    "right x": []
+  },
+  "Pairs": {
+    "y": [
+      {
+        "comment": "Every pair of trees in the same row: the top two corners of a possible square."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Trees"
+        ]
+      },
+      {
+        "directive": "join",
+        "sheet": "Right Trees",
+        "on": [
+          {
+            "column": "y",
+            "source-column": "right y"
+          }
+        ]
+      },
+      {
+        "directive": "filter",
+        "conditions": [
+          {
+            "column": "right x",
+            "predicate": {
+              "operator": ">",
+              "column": "x"
+            }
+          }
+        ]
+      }
+    ],
+    "x": [],
+    "right x": [],
+    "side": [
+      {
+        "comment": "The distance between the two trees: the side of the square they would make."
+      }
+    ],
+    "key": [
+      {
+        "comment": "The pair, as row|left column|right column."
+      }
+    ],
+    "partner": [
+      {
+        "comment": "The pair that would complete the square: the same columns, side rows further down."
+      }
+    ]
+  },
+  "Pair Keys": {
+    "matched key": [
+      {
+        "comment": "Every pair's key, renamed so Squares can look partners up."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Pairs"
+        ]
+      },
+      {
+        "directive": "header-map",
+        "mappings": [
+          {
+            "column": "key",
+            "new-column": "matched key"
+          }
+        ]
+      }
+    ]
+  },
+  "Squares": {
+    "y": [
+      {
+        "comment": "The pairs whose partner exists: each one is the top of a square."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Pairs"
+        ]
+      },
+      {
+        "directive": "join",
+        "sheet": "Pair Keys",
+        "on": [
+          {
+            "column": "partner",
+            "source-column": "matched key"
+          }
+        ]
+      }
+    ],
+    "x": [],
+    "right x": [],
+    "side": [],
+    "square": [
+      {
+        "comment": "Each row counts as one square."
+      }
+    ]
+  },
+  "Answer": {
+    "squares": [
+      {
+        "comment": "Part 1: how many squares the map holds."
+      }
+    ]
+  }
+}

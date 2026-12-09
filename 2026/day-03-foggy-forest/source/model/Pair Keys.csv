@@ -1,0 +1,6 @@
+"Every pair's key, renamed so Squares can look partners up.
+pebblestream:from(""Pairs"")
+pebblestream:header-map(""key"", ""matched key"")"
+text
+
+matched key

@@ -1,0 +1,8 @@
+"Every position on the map: each map row paired with each column.
+pebblestream:from(""Map Rows"")
+pebblestream:cartesian-product(""Columns"")",,,What stands at this position: # or .,"pebblestream:fail
+TRUE when a position holds anything but # or ."
+text,number,number,text,boolean
+,,,,
+row,y,x,cell,not a tree or ground
+,,,"psosf:=MID(A2,C2,1)","psosf:=AND(D2<>""#"",D2<>""."")"

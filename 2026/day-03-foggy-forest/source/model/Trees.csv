@@ -1,0 +1,6 @@
+"One row per tree.
+pebblestream:from(""Cells"")
+pebblestream:filter(""cell"", ""#"")",
+number,number
+,
+y,x

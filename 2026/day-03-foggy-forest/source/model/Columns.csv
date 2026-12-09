@@ -1,0 +1,6 @@
+"One row per map column, numbered from 1 at the left.
+pebblestream:generate-rows(""'Map Width'!$A$2"")"
+number
+
+x
+psosf:=ROW()-1

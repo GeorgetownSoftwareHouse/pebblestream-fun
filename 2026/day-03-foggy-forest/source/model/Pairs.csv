@@ -1,0 +1,8 @@
+"Every pair of trees in the same row: the top two corners of a possible square.
+pebblestream:from(""Trees"")
+pebblestream:join(""Right Trees"", ""y"", ""right y"")
+pebblestream:filter(""right x"", "">""&""x"")",,,The distance between the two trees: the side of the square they would make.,"The pair, as row|left column|right column.","The pair that would complete the square: the same columns, side rows further down."
+number,number,number,number,text,text
+,,,,,
+y,x,right x,side,key,partner
+,,,psosf:=C2-B2,"psosf:=A2&""|""&B2&""|""&C2","psosf:=(A2+D2)&""|""&B2&""|""&C2"

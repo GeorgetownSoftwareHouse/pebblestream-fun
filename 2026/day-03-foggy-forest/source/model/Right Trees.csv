@@ -1,0 +1,6 @@
+"The same trees under new names, to pair them with each other.
+pebblestream:from(""Trees"")
+pebblestream:header-map(""y"", ""right y"", ""x"", ""right x"")",
+number,number
+,
+right y,right x

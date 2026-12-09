@@ -1,0 +1,5 @@
+Part 1: how many squares the map holds.
+number
+
+squares
+psosf:=SUM(Squares!E:E)

@@ -1,0 +1,142 @@
+{
+  "slug": "foggy-forest",
+  "year": 2026,
+  "day": 3,
+  "title": "Foggy Forest",
+  "puzzle_url": "https://adventofcode.com/2026/day/3",
+  "one_liner": "A map of trees: count every square, of any size, whose four corners are all trees.",
+  "hook": "No lookups, no nested loops: two joins find every square.",
+  "worksheets": [
+    {
+      "name": "Map",
+      "role": "Your puzzle input: one map row per worksheet row. Data only."
+    },
+    {
+      "name": "Map Width",
+      "role": "How wide the map is."
+    },
+    {
+      "name": "Map Rows",
+      "role": "Numbers each map row."
+    },
+    {
+      "name": "Columns",
+      "role": "generate-rows: one row per map column."
+    },
+    {
+      "name": "Cells",
+      "role": "cartesian-product: every position on the map."
+    },
+    {
+      "name": "Trees",
+      "role": "filter: just the positions with a tree."
+    },
+    {
+      "name": "Right Trees",
+      "role": "header-map: the same trees, renamed to pair with themselves."
+    },
+    {
+      "name": "Pairs",
+      "role": "join and filter: every pair of trees in one row, the top of a possible square."
+    },
+    {
+      "name": "Pair Keys",
+      "role": "header-map: each pair's key, renamed for lookup."
+    },
+    {
+      "name": "Squares",
+      "role": "join: the pairs whose partner, a side's length further down, exists."
+    },
+    {
+      "name": "Answer",
+      "role": "Counts the squares."
+    }
+  ],
+  "flow": [
+    [
+      "Map",
+      "Map Width"
+    ],
+    [
+      "Map",
+      "Map Rows"
+    ],
+    [
+      "Map Width",
+      "Columns"
+    ],
+    [
+      "Map Rows",
+      "Cells"
+    ],
+    [
+      "Columns",
+      "Cells"
+    ],
+    [
+      "Cells",
+      "Trees"
+    ],
+    [
+      "Trees",
+      "Right Trees"
+    ],
+    [
+      "Trees",
+      "Pairs"
+    ],
+    [
+      "Right Trees",
+      "Pairs"
+    ],
+    [
+      "Pairs",
+      "Pair Keys"
+    ],
+    [
+      "Pairs",
+      "Squares"
+    ],
+    [
+      "Pair Keys",
+      "Squares"
+    ],
+    [
+      "Squares",
+      "Answer"
+    ]
+  ],
+  "highlights": [
+    {
+      "kicker": "Pairs",
+      "worksheet": "Pairs",
+      "column": "y",
+      "caption": "A self-join finds the top two corners of every possible square.",
+      "extras": [
+        {
+          "code": "partner: =(A2+D2)&\"|\"&B2&\"|\"&C2",
+          "english": "The pair that would finish the square: same columns, one side's length further down."
+        }
+      ]
+    },
+    {
+      "kicker": "Squares",
+      "worksheet": "Squares",
+      "column": "y",
+      "caption": "A second join keeps only the pairs whose partner exists. Each one is a square."
+    }
+  ],
+  "checks": [
+    "fail stops the run when map rows have different widths.",
+    "fail stops the run when the map holds anything but # and .",
+    "Three tests travel inside the file: a 140-by-140 sample map, uneven rows, and a stray character."
+  ],
+  "lesson": "A self-join needs two names for the same columns. header-map gives them, so a worksheet can join with a renamed copy of its own source.",
+  "spec_findings": [
+    "filter's column predicate (\">\"&\"x\") keeps each pair once, with no formulas.",
+    "Pairs grow with the square of the trees in each row, so Zen's speed on large joins is worth watching."
+  ],
+  "directive_notes": {
+    "pebblestream:generate-rows(\"'Map Width'!$A$2\")": "Makes one row per map column: as many rows as Map Width counts."
+  }
+}

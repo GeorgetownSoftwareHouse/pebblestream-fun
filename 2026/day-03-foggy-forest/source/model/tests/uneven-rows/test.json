@@ -1,0 +1,5 @@
+{
+  "description": "Map rows of different widths stop the run.",
+  "expect": "fail",
+  "message": "uneven row"
+}

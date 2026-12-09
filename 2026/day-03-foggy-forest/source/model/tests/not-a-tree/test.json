@@ -1,0 +1,5 @@
+{
+  "description": "A character other than # or . stops the run.",
+  "expect": "fail",
+  "message": "not a tree or ground"
+}

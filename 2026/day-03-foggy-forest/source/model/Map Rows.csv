@@ -1,0 +1,7 @@
+"Each map row with its number, y.
+pebblestream:from(""Map"")","The row's number, counting from 1 at the top.","pebblestream:fail
+TRUE when a row isn't as wide as the first."
+text,number,boolean
+,,
+row,y,uneven row
+,psosf:=ROW()-1,psosf:=LEN(A2)<>'Map Width'!$A$2

@@ -102,8 +102,33 @@ def describe(item, notes=None):
             order = "largest first" if c.get("order") == "desc" else "smallest first"
             parts.append(f"{'then by ' if i else 'by '}“{c['column']}”, {order}")
         return "Orders the rows " + ", ".join(parts) + "."
-    if d == "filter":
-        return "Keeps only the rows that meet every condition listed."
+    if d in ("filter", "prune"):
+        conds = []
+        for c in item["conditions"]:
+            pr = c.get("predicate")
+            if pr is None:
+                conds.append(f"“{c['column']}” is TRUE")
+            elif isinstance(pr, dict) and "operator" in pr:
+                op = {"=": "equals", "<>": "differs from", "<": "is less than", "<=": "is at most",
+                      ">": "is greater than", ">=": "is at least"}[pr["operator"]]
+                other = pr["column"]["ref"] if isinstance(pr["column"], dict) else f"“{pr['column']}”"
+                conds.append(f"“{c['column']}” {op} {other}")
+            elif isinstance(pr, dict):
+                conds.append(f"“{c['column']}” matches {pr['ref']}")
+            else:
+                conds.append(f"“{c['column']}” is “{pr}”")
+        when = "after the other directives, " if d == "prune" else ""
+        return f"Keeps only the rows {when}where " + " and ".join(conds) + "."
+    if d in ("join", "outer-join"):
+        on = item.get("on")
+        match = (" and ".join(f"“{p['column']}” equals its “{p['source-column']}”" for p in on)
+                 if on else "every column the two worksheets share")
+        keep = " Rows with no match are kept too." if d == "outer-join" else " Rows with no match are dropped."
+        return f"Pairs each row with every row of “{item['sheet']}” where {match}.{keep}"
+    if d == "cartesian-product":
+        return f"Pairs every row with every row of {_names(item['sheets'])}."
+    if d == "header-map":
+        return "Renames " + ", ".join(f"“{m['column']}” to “{m['new-column']}”" for m in item["mappings"]) + "."
     if d == "not-blank":
         return "Every row must have a value here, or the run stops."
     if d == "unique":
@@ -160,35 +185,47 @@ def directives_with_english(day_dir, story, notation, sheet, column):
 
 
 def flow_svg(worksheets, edges):
-    """Left-to-right dependency map: columns by depth, boxes per worksheet."""
+    """Dependency map, left to right by depth. More than five depths wrap onto
+    further bands, so long chains stay readable."""
     names = [w["name"] for w in worksheets]
     depth = {n: 0 for n in names}
     for _ in names:
         for a, b in edges:
             depth[b] = max(depth[b], depth[a] + 1)
-    cols = {}
+    per_band = 5
+    ndepth = max(depth.values()) + 1
+    bands = (ndepth + per_band - 1) // per_band
+    cols_in_band = min(ndepth, per_band)
+    W, H, bw, bh = 1100, 420, 175, 56
+    band_h = H / bands
+    gap = (W - cols_in_band * bw) / max(cols_in_band - 1, 1)
+    slots = {}
     for n in names:
-        cols.setdefault(depth[n], []).append(n)
-    ncol = max(cols) + 1
-    W, H, bw, bh = 1100, 400, 175, 64
-    gap = (W - ncol * bw) / max(ncol - 1, 1)
-    pos = {}
-    for c, ns in cols.items():
+        slots.setdefault(depth[n], []).append(n)
+    pos, band_of = {}, {}
+    for d, ns in slots.items():
+        band, col = divmod(d, per_band)
         for i, n in enumerate(ns):
-            y = (H / (len(ns) + 1)) * (i + 1) - bh / 2
-            pos[n] = (c * (bw + gap), y)
+            y = band * band_h + (band_h / (len(ns) + 1)) * (i + 1) - bh / 2
+            pos[n] = (col * (bw + gap), y)
+            band_of[n] = band
     parts = [f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" xmlns="http://www.w3.org/2000/svg">',
              f'<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">'
              f'<path d="M0,0 L10,5 L0,10 z" fill="{MUTED}"/></marker></defs>']
     for a, b in edges:
         (x1, y1), (x2, y2) = pos[a], pos[b]
+        if band_of[a] != band_of[b]:
+            # down to the next band: from the bottom of one box to the top of the other
+            sx, sy, ex, ey = x1 + bw / 2, y1 + bh, x2 + bw / 2, y2
+            my = (sy + ey) / 2
+            parts.append(f'<path d="M{sx},{sy} C{sx},{my} {ex},{my} {ex},{ey - 2}" fill="none" stroke="{MUTED}" stroke-width="2.5" marker-end="url(#a)"/>')
+            continue
         sx, sy, ex, ey = x1 + bw, y1 + bh / 2, x2, y2 + bh / 2
-        mx = (sx + ex) / 2
-        if depth[b] - depth[a] > 1 and abs(sy - ey) < 1:
-            # skips a column on the same row: arc over the boxes in between
-            top = sy - bh * 1.6
+        if (depth[b] - depth[a] > 1) and abs(sy - ey) < 1:
+            top = y1 - bh * 0.9
             parts.append(f'<path d="M{x1 + bw / 2},{y1} C{x1 + bw / 2},{top} {x2 + bw / 2},{top} {x2 + bw / 2},{y2 - 2}" fill="none" stroke="{MUTED}" stroke-width="2.5" marker-end="url(#a)"/>')
             continue
+        mx = (sx + ex) / 2
         parts.append(f'<path d="M{sx},{sy} C{mx},{sy} {mx},{ey} {ex - 2},{ey}" fill="none" stroke="{MUTED}" stroke-width="2.5" marker-end="url(#a)"/>')
     first, last = names[0], names[-1]
     for n, (x, y) in pos.items():
@@ -198,7 +235,6 @@ def flow_svg(worksheets, edges):
         parts.append(f'<text x="{x + bw / 2}" y="{y + bh / 2 + 7}" text-anchor="middle" font-family="Inter" font-size="19" font-weight="600" fill="{txt}">{esc(n)}</text>')
     parts.append("</svg>")
     return "".join(parts)
-
 
 def carousel_html(day_dir, story, notation):
     y, d = story["year"], story["day"]
