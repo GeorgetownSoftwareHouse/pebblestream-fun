@@ -1,14 +1,14 @@
-A spreadsheet just counted every square hidden in a forest. No VBA, no macros, no lookup formulas.
+A spreadsheet just counted every square hidden in a forest, including the tilted ones. No VBA, no macros, no lookup formulas.
 
-Day 3 of Advent of Code 2026, Foggy Forest: the Elves hand you a map of trees and ask how many squares, of any size, have a tree at all four corners.
+Day 3 of Advent of Code 2026, Foggy Forest: the Elves hand you a map of trees and ask how many squares, of any size, have a tree at all four corners. Then part 2 says the squares can be rotated.
 
-The obvious approach is nested loops. Claude reached for two joins instead. The first pairs every two trees that share a row: the top corners of a possible square. The second keeps only the pairs whose partner exists, the same two columns exactly one side's length further down. Every row that survives is a square. Slide 4 shows the trick.
+The obvious approach is nested loops. Claude reached for joins instead. Part 1 pairs every two trees in a row, the top of a possible square, and keeps the pairs whose partner sits exactly one side's length further down.
 
-Eleven worksheets, each doing one thing, and a fail check that stops the run if the map has uneven rows or a stray character.
+Part 2 is the fun one. Every pair of trees is a possible side, so a cartesian product lines them all up, and a filter keeps each side once. A quarter-turn of that side gives the other two corners, and two joins check that trees stand there. Every row that survives is a square, at any angle. Slides 5 and 6 show the trick.
 
-The twist: Claude writes every solution, as a public test of our PebbleScript and PSOSF specifications. Today's lesson: a worksheet that joins with itself needs two names for the same columns, and header-map gives it a renamed copy.
+Fifteen worksheets, each doing one thing, and fail checks for uneven rows or stray characters.
 
-Then I ran it in Zen on my own map. The answer was right.
+The twist: Claude writes every solution, as a public test of our PebbleScript and PSOSF specifications. Today's lesson: a worksheet holds only one join, so checking two corners takes two worksheets, and that keeps each step readable.
 
 Save this for the next time someone tells you Excel can't do real logic.
 

@@ -1,0 +1,7 @@
+"The sides whose fourth corner is a tree too: each one is a square, at any angle.
+pebblestream:from(""Third Corners"")
+pebblestream:join(""Corner Keys"", ""d key"", ""corner key"")",Each row counts as one square.
+text,number
+,
+d key,square
+,psosf:=1

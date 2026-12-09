@@ -1,5 +1,5 @@
 {
-  "description": "Advent of Code 2026, Day 3 (Foggy Forest): turns a map of trees into one row per tree, pairs the trees in each row, and counts the pairs whose matching pair, the same distance further down, completes a square. Paste your own map into Map, one map row per worksheet row.",
+  "description": "Advent of Code 2026, Day 3 (Foggy Forest), both parts: turns a map of trees into one row per tree. Part 1 pairs the trees in each row and counts the pairs whose matching pair, the same distance further down, completes a square. Part 2 counts squares at any angle: every pair of trees is a possible side, and the square exists when both corners a quarter-turn away are trees. Paste your own map into Map, one map row per worksheet row, below the row header.",
   "format": "psosf",
   "format-version": "1.1",
   "name": "Foggy Forest (2026 Day 3)",
@@ -14,6 +14,10 @@
     "Pairs",
     "Pair Keys",
     "Squares",
+    "Corner Keys",
+    "Turns",
+    "Third Corners",
+    "Rotated Squares",
     "Answer"
   ]
 }

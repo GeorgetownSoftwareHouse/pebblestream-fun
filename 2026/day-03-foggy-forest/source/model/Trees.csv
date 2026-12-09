@@ -1,6 +1,7 @@
 "One row per tree.
 pebblestream:from(""Cells"")
-pebblestream:filter(""cell"", ""#"")",
-number,number
-,
-y,x
+pebblestream:filter(""cell"", ""#"")",,"Where the tree stands, as row|column."
+number,number,text
+,,
+y,x,position
+,,"psosf:=A2&""|""&B2"

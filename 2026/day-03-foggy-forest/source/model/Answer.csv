@@ -1,5 +1,5 @@
-Part 1: how many squares the map holds.
-number
-
-squares
-psosf:=SUM(Squares!E:E)
+Part 1: squares lined up with the map.,"Part 2: squares at any angle, the lined-up ones included."
+number,number
+,
+part 1 squares,part 2 squares
+psosf:=SUM(Squares!E:E),psosf:=SUM('Rotated Squares'!B:B)

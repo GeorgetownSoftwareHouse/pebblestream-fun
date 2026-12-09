@@ -1,0 +1,6 @@
+"Part 2: every tree's position, renamed so corners can be looked up.
+pebblestream:from(""Trees"")
+pebblestream:header-map(""position"", ""corner key"")"
+text
+
+corner key

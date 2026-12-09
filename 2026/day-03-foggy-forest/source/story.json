@@ -4,8 +4,8 @@
   "day": 3,
   "title": "Foggy Forest",
   "puzzle_url": "https://adventofcode.com/2026/day/3",
-  "one_liner": "A map of trees: count every square, of any size, whose four corners are all trees.",
-  "hook": "No lookups, no nested loops: two joins find every square.",
+  "one_liner": "A map of trees: count every square, of any size, whose four corners are all trees. Part 2: count the squares at any angle too.",
+  "hook": "Part 1 takes two joins. Part 2 tries every pair of trees as a side, and two more joins find the corners.",
   "worksheets": [
     {
       "name": "Map",
@@ -48,8 +48,24 @@
       "role": "join: the pairs whose partner, a side's length further down, exists."
     },
     {
+      "name": "Corner Keys",
+      "role": "header-map: every tree's position, renamed for lookup."
+    },
+    {
+      "name": "Turns",
+      "role": "cartesian-product and filter: each pair of trees as a side, with its other two corners."
+    },
+    {
+      "name": "Third Corners",
+      "role": "join: the sides whose third corner is a tree."
+    },
+    {
+      "name": "Rotated Squares",
+      "role": "join: the sides whose fourth corner is a tree too."
+    },
+    {
       "name": "Answer",
-      "role": "Counts the squares."
+      "role": "Counts the squares for both parts."
     }
   ],
   "flow": [
@@ -102,13 +118,45 @@
       "Squares"
     ],
     [
+      "Trees",
+      "Corner Keys"
+    ],
+    [
+      "Trees",
+      "Turns"
+    ],
+    [
+      "Right Trees",
+      "Turns"
+    ],
+    [
+      "Turns",
+      "Third Corners"
+    ],
+    [
+      "Corner Keys",
+      "Third Corners"
+    ],
+    [
+      "Third Corners",
+      "Rotated Squares"
+    ],
+    [
+      "Corner Keys",
+      "Rotated Squares"
+    ],
+    [
       "Squares",
+      "Answer"
+    ],
+    [
+      "Rotated Squares",
       "Answer"
     ]
   ],
   "highlights": [
     {
-      "kicker": "Pairs",
+      "kicker": "Part 1 · Pairs",
       "worksheet": "Pairs",
       "column": "y",
       "caption": "A self-join finds the top two corners of every possible square.",
@@ -120,21 +168,33 @@
       ]
     },
     {
-      "kicker": "Squares",
-      "worksheet": "Squares",
+      "kicker": "Part 2 · Turns",
+      "worksheet": "Turns",
       "column": "y",
-      "caption": "A second join keeps only the pairs whose partner exists. Each one is a square."
+      "caption": "Every pair of trees is a possible side; a quarter-turn finds the other two corners.",
+      "extras": [
+        {
+          "code": "c key: =(A2+E2)&\"|\"&(B2-F2)",
+          "english": "Turn the side a quarter-turn: dx rows down, dy columns left. That's where the third tree must stand."
+        }
+      ]
+    },
+    {
+      "kicker": "Part 2 · Rotated Squares",
+      "worksheet": "Rotated Squares",
+      "column": "d key",
+      "caption": "Two joins check the other two corners. A side that survives both is a square."
     }
   ],
   "checks": [
-    "fail stops the run when map rows have different widths.",
-    "fail stops the run when the map holds anything but # and .",
-    "Three tests travel inside the file: a 140-by-140 sample map, uneven rows, and a stray character."
+    "fail stops the run when map rows have different widths, or the map holds anything but # and .",
+    "Part 2's rule counts each square once; it matches the puzzle's examples and a brute-force count on 300 random maps.",
+    "Three tests travel inside the file: a 140-by-140 sample map with both answers, uneven rows, and a stray character."
   ],
-  "lesson": "A self-join needs two names for the same columns. header-map gives them, so a worksheet can join with a renamed copy of its own source.",
+  "lesson": "A worksheet can only hold one join. Checking two corners takes two worksheets, one join each, and that is the shape the reference asks for.",
   "spec_findings": [
-    "filter's column predicate (\">\"&\"x\") keeps each pair once, with no formulas.",
-    "Pairs grow with the square of the trees in each row, so Zen's speed on large joins is worth watching."
+    "filter's column predicates (\">\"&\"x\", \">=\"&\"y\") keep each pair of trees once, with no formulas.",
+    "Part 2's cartesian product is large: about 1.6 million pairs on a real map before the filter keeps about 400,000. A good test of Zen at scale."
   ],
   "directive_notes": {
     "pebblestream:generate-rows(\"'Map Width'!$A$2\")": "Makes one row per map column: as many rows as Map Width counts."

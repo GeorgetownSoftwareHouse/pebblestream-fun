@@ -1,0 +1,8 @@
+"Part 2: every pair of trees that could be one side of a square, stepping right (dx > 0) and not up (dy >= 0), so each square is counted once.
+pebblestream:from(""Trees"")
+pebblestream:cartesian-product(""Right Trees"")
+pebblestream:filter(""right x"", "">""&""x"", ""right y"", "">=""&""y"")",,,,Columns from the first tree to the second.,Rows from the first tree to the second.,The corner a quarter-turn from the first tree: dx rows down and dy columns left.,The corner a quarter-turn from the second tree.
+number,number,number,number,number,number,text,text
+,,,,,,,
+y,x,right y,right x,dx,dy,c key,d key
+,,,,psosf:=D2-B2,psosf:=C2-A2,"psosf:=(A2+E2)&""|""&(B2-F2)","psosf:=(C2+E2)&""|""&(D2-F2)"

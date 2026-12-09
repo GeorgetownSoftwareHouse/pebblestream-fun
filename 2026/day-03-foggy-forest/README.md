@@ -4,7 +4,7 @@
 
 ![How to install Zen and run this puzzle](how-to-install-zen.png)
 
-A map of trees: count every square, of any size, whose four corners are all trees. No lookups, no nested loops: two joins find every square.
+A map of trees: count every square, of any size, whose four corners are all trees. Part 2: count the squares at any angle too. Part 1 takes two joins. Part 2 tries every pair of trees as a side, and two more joins find the corners.
 
 Claude, Anthropic's AI, wrote this solution: the PebbleScript directives in JSON Notation (`source/pebblescript.json`), the worksheets (`source/model/`), and the tests. The spreadsheet holds made-up sample data, never a real puzzle input or answer.
 
@@ -29,18 +29,22 @@ Claude, Anthropic's AI, wrote this solution: the PebbleScript directives in JSON
 | Pairs | join and filter: every pair of trees in one row, the top of a possible square. |
 | Pair Keys | header-map: each pair's key, renamed for lookup. |
 | Squares | join: the pairs whose partner, a side's length further down, exists. |
-| Answer | Counts the squares. |
+| Corner Keys | header-map: every tree's position, renamed for lookup. |
+| Turns | cartesian-product and filter: each pair of trees as a side, with its other two corners. |
+| Third Corners | join: the sides whose third corner is a tree. |
+| Rotated Squares | join: the sides whose fourth corner is a tree too. |
+| Answer | Counts the squares for both parts. |
 
 **Checks and tests**
 
-- fail stops the run when map rows have different widths.
-- fail stops the run when the map holds anything but # and .
-- Three tests travel inside the file: a 140-by-140 sample map, uneven rows, and a stray character.
+- fail stops the run when map rows have different widths, or the map holds anything but # and .
+- Part 2's rule counts each square once; it matches the puzzle's examples and a brute-force count on 300 random maps.
+- Three tests travel inside the file: a 140-by-140 sample map with both answers, uneven rows, and a stray character.
 
-**What the specs taught us:** A self-join needs two names for the same columns. header-map gives them, so a worksheet can join with a renamed copy of its own source.
+**What the specs taught us:** A worksheet can only hold one join. Checking two corners takes two worksheets, one join each, and that is the shape the reference asks for.
 
-- filter's column predicate (">"&"x") keeps each pair once, with no formulas.
-- Pairs grow with the square of the trees in each row, so Zen's speed on large joins is worth watching.
+- filter's column predicates (">"&"x", ">="&"y") keep each pair of trees once, with no formulas.
+- Part 2's cartesian product is large: about 1.6 million pairs on a real map before the filter keeps about 400,000. A good test of Zen at scale.
 
 ## The directives
 
@@ -118,5 +122,34 @@ Each directive is written in the header comment of its column, exactly as below.
 | --- | --- |
 | `pebblestream:from("Pairs")` | Takes every row of “Pairs” as this worksheet's starting rows. |
 | `pebblestream:join("Pair Keys", "partner", "matched key")` | Pairs each row with every row of “Pair Keys” where “partner” equals its “matched key”. Rows with no match are dropped. |
+
+**Corner Keys**, column `corner key`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Trees")` | Takes every row of “Trees” as this worksheet's starting rows. |
+| `pebblestream:header-map("position", "corner key")` | Renames “position” to “corner key”. |
+
+**Turns**, column `y`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Trees")` | Takes every row of “Trees” as this worksheet's starting rows. |
+| `pebblestream:cartesian-product("Right Trees")` | Pairs every row with every row of “Right Trees”. |
+| `pebblestream:filter("right x", ">"&"x", "right y", ">="&"y")` | Keeps only the rows where “right x” is greater than “x” and “right y” is at least “y”. |
+
+**Third Corners**, column `d key`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Turns")` | Takes every row of “Turns” as this worksheet's starting rows. |
+| `pebblestream:join("Corner Keys", "c key", "corner key")` | Pairs each row with every row of “Corner Keys” where “c key” equals its “corner key”. Rows with no match are dropped. |
+
+**Rotated Squares**, column `d key`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Third Corners")` | Takes every row of “Third Corners” as this worksheet's starting rows. |
+| `pebblestream:join("Corner Keys", "d key", "corner key")` | Pairs each row with every row of “Corner Keys” where “d key” equals its “corner key”. Rows with no match are dropped. |
 
 Learn more about PebbleScript at [docs.pebblestream.com](https://docs.pebblestream.com). Claude wrote these directives in PebbleScript JSON Notation (`source/pebblescript.json`), and `tools/build.clj` turned them into this text with the official converter in the [PSOSF libraries](https://github.com/GeorgetownSoftwareHouse/pebble-stream-psosf).
