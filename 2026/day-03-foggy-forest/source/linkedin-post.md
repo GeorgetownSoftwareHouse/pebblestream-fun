@@ -10,6 +10,8 @@ Fifteen worksheets, each doing one thing, and fail checks for uneven rows or str
 
 The twist: Claude writes every solution, as a public test of our PebbleScript and PSOSF specifications. Today's lesson: a worksheet holds only one join, so checking two corners takes two worksheets, and that keeps each step readable.
 
+Then I ran it in Zen on my own map: about 1.6 million pairs of trees, and both answers were right.
+
 Save this for the next time someone tells you Excel can't do real logic.
 
 The spreadsheet, how to install Zen, and the earlier puzzles are in the first comment.
