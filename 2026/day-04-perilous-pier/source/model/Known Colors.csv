@@ -1,7 +1,7 @@
 "Only the colors that can be read.
 pebblestream:from(""Characters"")
-pebblestream:filter(""readable"")",,,,,"The color as a number from 1 to 6, so a group can take its smallest and largest."
-number,number,number,text,number,number
-,,,,,
-id,length,position,color,spot,code
-,,,,,"psosf:=FIND(D2,""roygbv"")"
+pebblestream:filter(""readable"")",,,,,"The color as a number from 1 to 6, so a group can take its smallest and largest.","Where this color comes in reading order, from 1.",How many of the first readable colors part 2 uses for its quick screen.
+number,number,number,text,number,number,number,number
+,,,,,,,
+id,length,position,color,spot,code,rank,sample size
+,,,,,"psosf:=FIND(D2,""roygbv"")",psosf:=ROW()-1,psosf:='Total Length'!$B$2

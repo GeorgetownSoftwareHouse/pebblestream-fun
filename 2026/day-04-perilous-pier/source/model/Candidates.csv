@@ -1,0 +1,7 @@
+"Every length with its clashes; a length with no pairs at all has none.
+pebblestream:from(""Lengths"")
+pebblestream:outer-join(""Sample Check"")",,TRUE when the quick screen found no clash. Every length that truly works passes.
+number,number,boolean
+,,
+q,clashes,passes
+,,"psosf:=OR(ISBLANK(B2),B2<1)"

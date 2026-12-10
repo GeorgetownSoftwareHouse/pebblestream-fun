@@ -1,5 +1,5 @@
-"One row per instruction length to try on the long barcode, from 1.
-pebblestream:generate-rows(""'Total Length'!$B$2"")"
+"One row per instruction length the long barcode could need, from 1 to its full length.
+pebblestream:generate-rows(""'Total Length'!$A$2"")"
 number
 
 q

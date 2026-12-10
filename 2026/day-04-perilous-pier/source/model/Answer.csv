@@ -1,6 +1,6 @@
 Part 1: the total number of instructions.,Part 2: the fewest instructions that reprint the one long barcode.,"pebblestream:warn
-TRUE when no length up to the search limit works: raise the limit in Search Limit."
+TRUE when none of the 20 finalists works, so part 2 has no answer."
 number,number,boolean
 ,,
-instructions,fewest,limit too low
+instructions,fewest,not found
 psosf:=SUM(Printer!D:D),psosf:=MIN(Fewest!A:A),psosf:=COUNT(Fewest!A:A)=0

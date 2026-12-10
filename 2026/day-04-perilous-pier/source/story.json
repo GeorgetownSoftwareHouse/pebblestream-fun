@@ -5,15 +5,11 @@
   "title": "Perilous Pier",
   "puzzle_url": "https://adventofcode.com/2026/day/4",
   "one_liner": "Damaged barcodes, with ? where a color can't be read. A printer repeats a short pattern of colors. Part 1: the shortest pattern for each barcode. Part 2: the lines were one long barcode all along.",
-  "hook": "Try every pattern length at once, and let grouping find the conflicts.",
+  "hook": "Try every pattern length at once, and let grouping find the conflicts. For the long barcode, screen first, then check.",
   "worksheets": [
     {
       "name": "Barcodes",
       "role": "Your puzzle input: one barcode per row. Data only."
-    },
-    {
-      "name": "Search Limit",
-      "role": "Part 2: the longest pattern to try. An input you can raise."
     },
     {
       "name": "Numbered",
@@ -25,7 +21,7 @@
     },
     {
       "name": "Total Length",
-      "role": "Part 2: the long barcode's length, capped by the search limit."
+      "role": "Part 2: the long barcode's length, and how many colors to sample."
     },
     {
       "name": "Positions",
@@ -37,7 +33,7 @@
     },
     {
       "name": "Lengths",
-      "role": "Part 2, generate-rows: one row per pattern length to try."
+      "role": "Part 2, generate-rows: every length from 1 to the full barcode."
     },
     {
       "name": "Characters",
@@ -45,7 +41,7 @@
     },
     {
       "name": "Known Colors",
-      "role": "filter: only the colors that can be read, each with a number from 1 to 6."
+      "role": "filter: only the colors that can be read, each numbered and coded 1 to 6."
     },
     {
       "name": "Known Slots",
@@ -72,24 +68,56 @@
       "role": "outer-join: every barcode with its instruction count."
     },
     {
+      "name": "Sample",
+      "role": "Part 2, filter: the first 30 readable colors."
+    },
+    {
+      "name": "Lookup",
+      "role": "header-map: readable colors keyed by spot."
+    },
+    {
+      "name": "Reach",
+      "role": "cartesian-product: each sampled color with every length."
+    },
+    {
+      "name": "Pairs",
+      "role": "join: the color exactly q further along."
+    },
+    {
+      "name": "Sample Check",
+      "role": "group and sum: clashes per length."
+    },
+    {
+      "name": "Candidates",
+      "role": "outer-join: every length, clashes or not."
+    },
+    {
+      "name": "Shortlist",
+      "role": "filter: lengths with no clash."
+    },
+    {
+      "name": "Finalists",
+      "role": "filter: the 20 smallest."
+    },
+    {
       "name": "Long Slots",
-      "role": "Part 2, cartesian-product: each readable color under every length."
+      "role": "cartesian-product: every color under each finalist."
     },
     {
       "name": "Long Slot Colors",
-      "role": "Part 2, group with min and max: two colors on one instruction show up as low ≠ high."
+      "role": "group with min and max: two colors on one instruction."
     },
     {
       "name": "Long Check",
-      "role": "Part 2, group and sum: conflicts per length."
+      "role": "group and sum: conflicts per finalist."
     },
     {
       "name": "Fewest",
-      "role": "Part 2, filter: the lengths with no conflicts."
+      "role": "filter: finalists with no conflicts."
     },
     {
       "name": "Answer",
-      "role": "Both answers, and a warn if the search limit was too low."
+      "role": "Both answers, and a warn if no finalist works."
     }
   ],
   "flow": [
@@ -154,10 +182,6 @@
       "Printer"
     ],
     [
-      "Search Limit",
-      "Total Length"
-    ],
-    [
       "Numbered",
       "Total Length"
     ],
@@ -167,10 +191,58 @@
     ],
     [
       "Known Colors",
-      "Long Slots"
+      "Sample"
+    ],
+    [
+      "Total Length",
+      "Known Colors"
+    ],
+    [
+      "Known Colors",
+      "Lookup"
+    ],
+    [
+      "Sample",
+      "Reach"
     ],
     [
       "Lengths",
+      "Reach"
+    ],
+    [
+      "Reach",
+      "Pairs"
+    ],
+    [
+      "Lookup",
+      "Pairs"
+    ],
+    [
+      "Pairs",
+      "Sample Check"
+    ],
+    [
+      "Lengths",
+      "Candidates"
+    ],
+    [
+      "Sample Check",
+      "Candidates"
+    ],
+    [
+      "Candidates",
+      "Shortlist"
+    ],
+    [
+      "Shortlist",
+      "Finalists"
+    ],
+    [
+      "Known Colors",
+      "Long Slots"
+    ],
+    [
+      "Finalists",
       "Long Slots"
     ],
     [
@@ -214,26 +286,37 @@
       "caption": "A length works when no instruction must print two colors; the smallest one wins."
     },
     {
-      "kicker": "Part 2: one long barcode",
+      "kicker": "Part 2: screen, then check",
+      "worksheet": "Pairs",
+      "column": "q",
+      "caption": "A length that works can't clash anywhere. Sampling 30 colors rules out almost every length in under a million rows.",
+      "extras": [
+        {
+          "code": "clash: =IF(B2<>C2, 1, 0)",
+          "english": "1 when the color q spots further along differs."
+        }
+      ]
+    },
+    {
+      "kicker": "Part 2: the full check",
       "worksheet": "Long Slot Colors",
       "column": "q",
-      "caption": "Colors as numbers 1 to 6: an instruction whose low and high differ was asked for two colors."
+      "caption": "The 20 smallest survivors face every color. Low ≠ high means a conflict."
     }
   ],
   "checks": [
     "fail stops the run when a barcode holds anything but r, o, y, g, b, v or ?.",
     "A barcode with nothing readable still needs one instruction: the outer-join keeps it, and its count is 1.",
-    "warn flags a part 2 search limit too low to find any length that works.",
-    "Three tests travel inside the file: 200 made-up barcodes, a stray character, and a limit that's too low."
+    "Every worksheet stays under Excel's 1,048,576 rows: the screen samples at most 30 colors.",
+    "warn flags the case where none of the 20 finalists works. Two tests travel inside the file."
   ],
-  "lesson": "min and max can read the same column in one group, so a single group spots every instruction asked for two colors.",
+  "lesson": "Excel's row limit ruled out brute force: a quick screen shortlists lengths, and a full check confirms them.",
   "spec_findings": [
     "Zen doesn't support the filter value \"<>?\", though the checker passed it. Claude switched to a TRUE/FALSE readable column.",
-    "The reference doesn't say what the equal group sub-directive does, so part 2 compares min and max instead.",
-    "A spreadsheet can't loop until it finds an answer, so part 2 tries lengths up to a search limit and warns when that's too low."
+    "The checker doesn't estimate row counts. A first draft needed 13.2 million rows; a warning when a cartesian product can pass 1,048,576 rows would catch that."
   ],
   "directive_notes": {
     "pebblestream:generate-rows(\"'Max Length'!$A$2\")": "Makes as many rows as the longest barcode has colors.",
-    "pebblestream:generate-rows(\"'Total Length'!$B$2\")": "Makes one row per length to try: the long barcode's length or the search limit, whichever is smaller."
+    "pebblestream:generate-rows(\"'Total Length'!$A$2\")": "Makes one row for every length from 1 to the long barcode's full length."
   }
 }

@@ -156,6 +156,16 @@
       {
         "comment": "The color as a number from 1 to 6, so a group can take its smallest and largest."
       }
+    ],
+    "rank": [
+      {
+        "comment": "Where this color comes in reading order, from 1."
+      }
+    ],
+    "sample size": [
+      {
+        "comment": "How many of the first readable colors part 2 uses for its quick screen."
+      }
     ]
   },
   "Known Slots": {
@@ -363,22 +373,12 @@
         "comment": "Part 2: the fewest instructions that reprint the one long barcode."
       }
     ],
-    "limit too low": [
+    "not found": [
       {
         "directive": "warn"
       },
       {
-        "comment": "TRUE when no length up to the search limit works: raise the limit in Search Limit."
-      }
-    ]
-  },
-  "Search Limit": {
-    "limit": [
-      {
-        "comment": "Part 2: the longest instruction list to try. Raise it if Answer warns that nothing fit."
-      },
-      {
-        "directive": "not-blank"
+        "comment": "TRUE when none of the 20 finalists works, so part 2 has no answer."
       }
     ]
   },
@@ -388,21 +388,21 @@
         "comment": "How many colors the one long barcode has."
       }
     ],
-    "to try": [
+    "sample size": [
       {
-        "comment": "How many instruction lengths to try: the long barcode's length or the search limit, whichever is smaller."
+        "comment": "The quick screen pairs this many readable colors with every length, staying well under Excel's 1,048,576 rows: at most 30, fewer for a very long barcode."
       }
     ]
   },
   "Lengths": {
     "q": [
       {
-        "comment": "One row per instruction length to try on the long barcode, from 1."
+        "comment": "One row per instruction length the long barcode could need, from 1 to its full length."
       },
       {
         "directive": "generate-rows",
         "count": {
-          "ref": "'Total Length'!$B$2"
+          "ref": "'Total Length'!$A$2"
         }
       }
     ]
@@ -410,7 +410,7 @@
   "Long Slots": {
     "spot": [
       {
-        "comment": "Each readable color of the long barcode, under every instruction length to try."
+        "comment": "Every readable color of the long barcode, under each finalist length."
       },
       {
         "directive": "from",
@@ -421,7 +421,7 @@
       {
         "directive": "cartesian-product",
         "sheets": [
-          "Lengths"
+          "Finalists"
         ]
       }
     ],
@@ -499,7 +499,7 @@
   "Fewest": {
     "q": [
       {
-        "comment": "Every length that prints the long barcode with no conflicts."
+        "comment": "The finalists that print the long barcode with no conflicts."
       },
       {
         "directive": "from",
@@ -513,6 +513,205 @@
           {
             "column": "conflicts",
             "predicate": "<1"
+          }
+        ]
+      }
+    ]
+  },
+  "Sample": {
+    "spot": [
+      {
+        "comment": "The first few readable colors, for the quick screen."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Known Colors"
+        ]
+      },
+      {
+        "directive": "filter",
+        "conditions": [
+          {
+            "column": "rank",
+            "predicate": {
+              "operator": "<=",
+              "column": "sample size"
+            }
+          }
+        ]
+      }
+    ],
+    "code": []
+  },
+  "Lookup": {
+    "target": [
+      {
+        "comment": "Every readable color, keyed by its spot, to look up the color q further along."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Known Colors"
+        ]
+      },
+      {
+        "directive": "header-map",
+        "mappings": [
+          {
+            "column": "spot",
+            "new-column": "target"
+          },
+          {
+            "column": "code",
+            "new-column": "other"
+          }
+        ]
+      }
+    ],
+    "other": []
+  },
+  "Reach": {
+    "spot": [
+      {
+        "comment": "Each sampled color, paired with every length."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Sample"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Lengths"
+        ]
+      }
+    ],
+    "code": [],
+    "q": [],
+    "target": [
+      {
+        "comment": "The spot exactly q further along, which the same instruction prints."
+      }
+    ]
+  },
+  "Pairs": {
+    "q": [
+      {
+        "comment": "Sampled colors whose spot q further along can be read."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Reach"
+        ]
+      },
+      {
+        "directive": "join",
+        "sheet": "Lookup"
+      }
+    ],
+    "code": [],
+    "other": [],
+    "clash": [
+      {
+        "comment": "1 when the two colors differ: one instruction can't print both, so length q fails."
+      }
+    ]
+  },
+  "Sample Check": {
+    "q": [
+      {
+        "comment": "Clashes found for each length."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Pairs"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "q"
+        ]
+      },
+      {
+        "directive": "sum",
+        "column": "clash",
+        "new-column": "clashes"
+      }
+    ],
+    "clashes": []
+  },
+  "Candidates": {
+    "q": [
+      {
+        "comment": "Every length with its clashes; a length with no pairs at all has none."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Lengths"
+        ]
+      },
+      {
+        "directive": "outer-join",
+        "sheet": "Sample Check"
+      }
+    ],
+    "clashes": [],
+    "passes": [
+      {
+        "comment": "TRUE when the quick screen found no clash. Every length that truly works passes."
+      }
+    ]
+  },
+  "Shortlist": {
+    "q": [
+      {
+        "comment": "The lengths that passed the quick screen, smallest first."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Candidates"
+        ]
+      },
+      {
+        "directive": "filter",
+        "conditions": [
+          {
+            "column": "passes"
+          }
+        ]
+      }
+    ],
+    "rank": [
+      {
+        "comment": "Its place in the shortlist, from 1."
+      }
+    ]
+  },
+  "Finalists": {
+    "q": [
+      {
+        "comment": "The 20 smallest lengths on the shortlist, to check in full."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Shortlist"
+        ]
+      },
+      {
+        "directive": "filter",
+        "conditions": [
+          {
+            "column": "rank",
+            "predicate": "<21"
           }
         ]
       }

@@ -1,0 +1,7 @@
+"The lengths that passed the quick screen, smallest first.
+pebblestream:from(""Candidates"")
+pebblestream:filter(""passes"")","Its place in the shortlist, from 1."
+number,number
+,
+q,rank
+,psosf:=ROW()-1

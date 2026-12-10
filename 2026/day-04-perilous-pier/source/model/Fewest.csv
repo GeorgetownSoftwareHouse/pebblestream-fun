@@ -1,4 +1,4 @@
-"Every length that prints the long barcode with no conflicts.
+"The finalists that print the long barcode with no conflicts.
 pebblestream:from(""Long Check"")
 pebblestream:filter(""conflicts"", ""<1"")"
 number

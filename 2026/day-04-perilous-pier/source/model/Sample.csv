@@ -1,0 +1,6 @@
+"The first few readable colors, for the quick screen.
+pebblestream:from(""Known Colors"")
+pebblestream:filter(""rank"", ""<=""&""sample size"")",
+number,number
+,
+spot,code

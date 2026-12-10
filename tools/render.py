@@ -200,11 +200,12 @@ def flow_svg(worksheets, edges):
     for _ in names:
         for a, b in edges:
             depth[b] = max(depth[b], depth[a] + 1)
-    per_band = 5
+    per_band = 5 if max(depth.values()) < 10 else 6
     ndepth = max(depth.values()) + 1
     bands = (ndepth + per_band - 1) // per_band
     cols_in_band = min(ndepth, per_band)
-    W, H, bw, bh = 1100, 420, 175, 56
+    W, H, bw, bh = 1100, 420, (175 if per_band == 5 else 160), 56
+    fs = 19 if per_band == 5 else 17
     gap = (W - cols_in_band * bw) / max(cols_in_band - 1, 1)
     slots = {}
     for n in names:
@@ -251,7 +252,7 @@ def flow_svg(worksheets, edges):
         fill = ORANGE if n in (first, last) else "#FFFFFF"
         txt = "#FFFFFF" if n in (first, last) else INK
         parts.append(f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="12" fill="{fill}" stroke="{NAVY if fill == "#FFFFFF" else fill}" stroke-width="2"/>')
-        parts.append(f'<text x="{x + bw / 2}" y="{y + bh / 2 + 7}" text-anchor="middle" font-family="Inter" font-size="19" font-weight="600" fill="{txt}">{esc(n)}</text>')
+        parts.append(f'<text x="{x + bw / 2}" y="{y + bh / 2 + 7}" text-anchor="middle" font-family="Inter" font-size="{fs}" font-weight="600" fill="{txt}">{esc(n)}</text>')
     parts.append("</svg>")
     return "".join(parts)
 

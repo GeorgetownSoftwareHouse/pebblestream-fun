@@ -1,0 +1,7 @@
+"Sampled colors whose spot q further along can be read.
+pebblestream:from(""Reach"")
+pebblestream:join(""Lookup"")",,,"1 when the two colors differ: one instruction can't print both, so length q fails."
+number,number,number,number
+,,,
+q,code,other,clash
+,,,"psosf:=IF(B2<>C2,1,0)"

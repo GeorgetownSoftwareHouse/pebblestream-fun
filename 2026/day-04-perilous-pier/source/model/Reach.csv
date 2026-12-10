@@ -1,0 +1,7 @@
+"Each sampled color, paired with every length.
+pebblestream:from(""Sample"")
+pebblestream:cartesian-product(""Lengths"")",,,"The spot exactly q further along, which the same instruction prints."
+number,number,number,number
+,,,
+spot,code,q,target
+,,,psosf:=A2+C2

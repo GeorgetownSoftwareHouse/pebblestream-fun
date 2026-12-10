@@ -1,0 +1,6 @@
+"Every readable color, keyed by its spot, to look up the color q further along.
+pebblestream:from(""Known Colors"")
+pebblestream:header-map(""spot"", ""target"", ""code"", ""other"")",
+number,number
+,
+target,other

@@ -4,7 +4,7 @@
 
 ![How to install Zen and run this puzzle](how-to-install-zen.png)
 
-Damaged barcodes, with ? where a color can't be read. A printer repeats a short pattern of colors. Part 1: the shortest pattern for each barcode. Part 2: the lines were one long barcode all along. Try every pattern length at once, and let grouping find the conflicts.
+Damaged barcodes, with ? where a color can't be read. A printer repeats a short pattern of colors. Part 1: the shortest pattern for each barcode. Part 2: the lines were one long barcode all along. Try every pattern length at once, and let grouping find the conflicts. For the long barcode, screen first, then check.
 
 Claude, Anthropic's AI, wrote this solution: the PebbleScript directives in JSON Notation (`source/pebblescript.json`), the worksheets (`source/model/`), and the tests. The spreadsheet holds made-up sample data, never a real puzzle input or answer.
 
@@ -20,51 +20,51 @@ Claude, Anthropic's AI, wrote this solution: the PebbleScript directives in JSON
 | Worksheet | What it does |
 | --- | --- |
 | Barcodes | Your puzzle input: one barcode per row. Data only. |
-| Search Limit | Part 2: the longest pattern to try. An input you can raise. |
 | Numbered | Numbers each barcode, measures it, and finds where it starts in the long barcode. |
 | Max Length | The longest barcode. |
-| Total Length | Part 2: the long barcode's length, capped by the search limit. |
+| Total Length | Part 2: the long barcode's length, and how many colors to sample. |
 | Positions | generate-rows: one row per position. |
 | Periods | generate-rows: one row per pattern length to try. |
-| Lengths | Part 2, generate-rows: one row per pattern length to try. |
+| Lengths | Part 2, generate-rows: every length from 1 to the full barcode. |
 | Characters | cartesian-product: every position of every barcode. |
-| Known Colors | filter: only the colors that can be read, each with a number from 1 to 6. |
+| Known Colors | filter: only the colors that can be read, each numbered and coded 1 to 6. |
 | Known Slots | cartesian-product: each color under every pattern length. |
 | Slot Colors | group: the different colors each instruction must print. |
 | Slots | group and sum: instructions asked to print two colors. |
 | Period Check | group and sum: conflicts per barcode and length. |
 | Shortest | filter, group and min: the shortest length with no conflicts. |
 | Printer | outer-join: every barcode with its instruction count. |
-| Long Slots | Part 2, cartesian-product: each readable color under every length. |
-| Long Slot Colors | Part 2, group with min and max: two colors on one instruction show up as low ≠ high. |
-| Long Check | Part 2, group and sum: conflicts per length. |
-| Fewest | Part 2, filter: the lengths with no conflicts. |
-| Answer | Both answers, and a warn if the search limit was too low. |
+| Sample | Part 2, filter: the first 30 readable colors. |
+| Lookup | header-map: readable colors keyed by spot. |
+| Reach | cartesian-product: each sampled color with every length. |
+| Pairs | join: the color exactly q further along. |
+| Sample Check | group and sum: clashes per length. |
+| Candidates | outer-join: every length, clashes or not. |
+| Shortlist | filter: lengths with no clash. |
+| Finalists | filter: the 20 smallest. |
+| Long Slots | cartesian-product: every color under each finalist. |
+| Long Slot Colors | group with min and max: two colors on one instruction. |
+| Long Check | group and sum: conflicts per finalist. |
+| Fewest | filter: finalists with no conflicts. |
+| Answer | Both answers, and a warn if no finalist works. |
 
 **Checks and tests**
 
 - fail stops the run when a barcode holds anything but r, o, y, g, b, v or ?.
 - A barcode with nothing readable still needs one instruction: the outer-join keeps it, and its count is 1.
-- warn flags a part 2 search limit too low to find any length that works.
-- Three tests travel inside the file: 200 made-up barcodes, a stray character, and a limit that's too low.
+- Every worksheet stays under Excel's 1,048,576 rows: the screen samples at most 30 colors.
+- warn flags the case where none of the 20 finalists works. Two tests travel inside the file.
 
-**What the specs taught us:** min and max can read the same column in one group, so a single group spots every instruction asked for two colors.
+**What the specs taught us:** Excel's row limit ruled out brute force: a quick screen shortlists lengths, and a full check confirms them.
 
 - Zen doesn't support the filter value "<>?", though the checker passed it. Claude switched to a TRUE/FALSE readable column.
-- The reference doesn't say what the equal group sub-directive does, so part 2 compares min and max instead.
-- A spreadsheet can't loop until it finds an answer, so part 2 tries lengths up to a search limit and warns when that's too low.
+- The checker doesn't estimate row counts. A first draft needed 13.2 million rows; a warning when a cartesian product can pass 1,048,576 rows would catch that.
 
 ## The directives
 
 Each directive is written in the header comment of its column, exactly as below.
 
 **Barcodes**, column `barcode`
-
-| Directive | What it does |
-| --- | --- |
-| `pebblestream:not-blank` | Every row must have a value here, or the run stops. |
-
-**Search Limit**, column `limit`
 
 | Directive | What it does |
 | --- | --- |
@@ -92,7 +92,7 @@ Each directive is written in the header comment of its column, exactly as below.
 
 | Directive | What it does |
 | --- | --- |
-| `pebblestream:generate-rows("'Total Length'!$B$2")` | Makes one row per length to try: the long barcode's length or the search limit, whichever is smaller. |
+| `pebblestream:generate-rows("'Total Length'!$A$2")` | Makes one row for every length from 1 to the long barcode's full length. |
 
 **Characters**, column `id`
 
@@ -162,12 +162,69 @@ Each directive is written in the header comment of its column, exactly as below.
 | `pebblestream:from("Numbered")` | Takes every row of “Numbered” as this worksheet's starting rows. |
 | `pebblestream:outer-join("Shortest", "id", "id")` | Pairs each row with every row of “Shortest” where “id” equals its “id”. Rows with no match are kept too. |
 
+**Sample**, column `spot`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Known Colors")` | Takes every row of “Known Colors” as this worksheet's starting rows. |
+| `pebblestream:filter("rank", "<="&"sample size")` | Keeps only the rows where “rank” is at most “sample size”. |
+
+**Lookup**, column `target`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Known Colors")` | Takes every row of “Known Colors” as this worksheet's starting rows. |
+| `pebblestream:header-map("spot", "target", "code", "other")` | Renames “spot” to “target”, “code” to “other”. |
+
+**Reach**, column `spot`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Sample")` | Takes every row of “Sample” as this worksheet's starting rows. |
+| `pebblestream:cartesian-product("Lengths")` | Pairs every row with every row of “Lengths”. |
+
+**Pairs**, column `q`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Reach")` | Takes every row of “Reach” as this worksheet's starting rows. |
+| `pebblestream:join("Lookup")` | Pairs each row with every row of “Lookup” where every column the two worksheets share. Rows with no match are dropped. |
+
+**Sample Check**, column `q`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Pairs")` | Takes every row of “Pairs” as this worksheet's starting rows. |
+| `pebblestream:group("q")` | Collapses the rows into one row for each distinct “q”. |
+| `pebblestream:sum("clash", "clashes")` | Adds up “clash” within each group into “clashes”. |
+
+**Candidates**, column `q`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Lengths")` | Takes every row of “Lengths” as this worksheet's starting rows. |
+| `pebblestream:outer-join("Sample Check")` | Pairs each row with every row of “Sample Check” where every column the two worksheets share. Rows with no match are kept too. |
+
+**Shortlist**, column `q`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Candidates")` | Takes every row of “Candidates” as this worksheet's starting rows. |
+| `pebblestream:filter("passes")` | Keeps only the rows where “passes” is TRUE. |
+
+**Finalists**, column `q`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Shortlist")` | Takes every row of “Shortlist” as this worksheet's starting rows. |
+| `pebblestream:filter("rank", "<21")` | Keeps only the rows where “rank” is less than 21. |
+
 **Long Slots**, column `spot`
 
 | Directive | What it does |
 | --- | --- |
 | `pebblestream:from("Known Colors")` | Takes every row of “Known Colors” as this worksheet's starting rows. |
-| `pebblestream:cartesian-product("Lengths")` | Pairs every row with every row of “Lengths”. |
+| `pebblestream:cartesian-product("Finalists")` | Pairs every row with every row of “Finalists”. |
 
 **Long Slot Colors**, column `q`
 
@@ -193,7 +250,7 @@ Each directive is written in the header comment of its column, exactly as below.
 | `pebblestream:from("Long Check")` | Takes every row of “Long Check” as this worksheet's starting rows. |
 | `pebblestream:filter("conflicts", "<1")` | Keeps only the rows where “conflicts” is less than 1. |
 
-**Answer**, column `limit too low`
+**Answer**, column `not found`
 
 | Directive | What it does |
 | --- | --- |

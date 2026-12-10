@@ -1,5 +1,5 @@
-How many colors the one long barcode has.,"How many instruction lengths to try: the long barcode's length or the search limit, whichever is smaller."
+How many colors the one long barcode has.,"The quick screen pairs this many readable colors with every length, staying well under Excel's 1,048,576 rows: at most 30, fewer for a very long barcode."
 number,number
 ,
-total,to try
-psosf:=SUM(Numbered!C:C),"psosf:=MIN(A2,'Search Limit'!A2)"
+total,sample size
+psosf:=SUM(Numbered!C:C),"psosf:=MIN(30,INT(600000/A2))"
