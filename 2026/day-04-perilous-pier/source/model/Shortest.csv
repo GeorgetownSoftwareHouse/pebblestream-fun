@@ -1,0 +1,8 @@
+"The shortest instruction length with no conflicts, per barcode.
+pebblestream:from(""Period Check"")
+pebblestream:filter(""conflicts"", ""<1"")
+pebblestream:group(""id"")
+pebblestream:min(""p"", ""shortest"")",
+number,number
+,
+id,shortest

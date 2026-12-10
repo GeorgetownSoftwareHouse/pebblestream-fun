@@ -1,0 +1,166 @@
+{
+  "slug": "perilous-pier",
+  "year": 2026,
+  "day": 4,
+  "title": "Perilous Pier",
+  "puzzle_url": "https://adventofcode.com/2026/day/4",
+  "one_liner": "Damaged barcodes, with ? where a color can't be read. A printer repeats a short pattern of colors. What's the shortest pattern for each barcode?",
+  "hook": "Try every pattern length at once, and let grouping find the conflicts.",
+  "worksheets": [
+    {
+      "name": "Barcodes",
+      "role": "Your puzzle input: one barcode per row. Data only."
+    },
+    {
+      "name": "Numbered",
+      "role": "Numbers each barcode and measures it."
+    },
+    {
+      "name": "Max Length",
+      "role": "The longest barcode."
+    },
+    {
+      "name": "Positions",
+      "role": "generate-rows: one row per position."
+    },
+    {
+      "name": "Periods",
+      "role": "generate-rows: one row per pattern length to try."
+    },
+    {
+      "name": "Characters",
+      "role": "cartesian-product: every position of every barcode."
+    },
+    {
+      "name": "Known Colors",
+      "role": "filter: only the colors that can be read."
+    },
+    {
+      "name": "Known Slots",
+      "role": "cartesian-product: each color under every pattern length."
+    },
+    {
+      "name": "Slot Colors",
+      "role": "group: the different colors each instruction must print."
+    },
+    {
+      "name": "Slots",
+      "role": "group and sum: instructions asked to print two colors."
+    },
+    {
+      "name": "Period Check",
+      "role": "group and sum: conflicts per barcode and length."
+    },
+    {
+      "name": "Shortest",
+      "role": "filter, group and min: the shortest length with no conflicts."
+    },
+    {
+      "name": "Printer",
+      "role": "outer-join: every barcode with its instruction count."
+    },
+    {
+      "name": "Answer",
+      "role": "Adds up the instructions."
+    }
+  ],
+  "flow": [
+    [
+      "Barcodes",
+      "Numbered"
+    ],
+    [
+      "Numbered",
+      "Max Length"
+    ],
+    [
+      "Max Length",
+      "Positions"
+    ],
+    [
+      "Max Length",
+      "Periods"
+    ],
+    [
+      "Numbered",
+      "Characters"
+    ],
+    [
+      "Positions",
+      "Characters"
+    ],
+    [
+      "Characters",
+      "Known Colors"
+    ],
+    [
+      "Known Colors",
+      "Known Slots"
+    ],
+    [
+      "Periods",
+      "Known Slots"
+    ],
+    [
+      "Known Slots",
+      "Slot Colors"
+    ],
+    [
+      "Slot Colors",
+      "Slots"
+    ],
+    [
+      "Slots",
+      "Period Check"
+    ],
+    [
+      "Period Check",
+      "Shortest"
+    ],
+    [
+      "Numbered",
+      "Printer"
+    ],
+    [
+      "Shortest",
+      "Printer"
+    ],
+    [
+      "Printer",
+      "Answer"
+    ]
+  ],
+  "highlights": [
+    {
+      "kicker": "Known Slots",
+      "worksheet": "Known Slots",
+      "column": "id",
+      "caption": "Every readable color, under every pattern length that could print it.",
+      "extras": [
+        {
+          "code": "slot: =MOD(C2-1, E2)",
+          "english": "A printer repeating p instructions prints position i with instruction (i - 1) mod p."
+        }
+      ]
+    },
+    {
+      "kicker": "Slots and Shortest",
+      "worksheet": "Shortest",
+      "column": "id",
+      "caption": "A length works when no instruction must print two colors; the smallest one wins."
+    }
+  ],
+  "checks": [
+    "fail stops the run when a barcode holds anything but r, o, y, g, b, v or ?.",
+    "A barcode with nothing readable still needs one instruction: the outer-join keeps it, and its count is 1.",
+    "Two tests travel inside the file: 200 made-up barcodes, and a stray character."
+  ],
+  "lesson": "filter runs before group on the same worksheet, so Shortest drops the conflicting lengths and takes the minimum in one step.",
+  "spec_findings": [
+    "The reference names equal as a group sub-directive but doesn't say what it does, so counting distinct colors takes two groups.",
+    "outer-join leaves a joined column empty when nothing matches; ISBLANK turns that into the one-instruction answer."
+  ],
+  "directive_notes": {
+    "pebblestream:generate-rows(\"'Max Length'!$A$2\")": "Makes as many rows as the longest barcode has colors."
+  }
+}

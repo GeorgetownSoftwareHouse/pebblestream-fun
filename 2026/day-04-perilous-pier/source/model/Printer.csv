@@ -1,0 +1,7 @@
+"Every barcode with its fewest instructions.
+pebblestream:from(""Numbered"")
+pebblestream:outer-join(""Shortest"", ""id"", ""id"")",,,"The shortest length, or 1 for a barcode with no readable colors."
+number,text,number,number
+,,,
+id,barcode,shortest,instructions
+,,,"psosf:=IF(ISBLANK(C2),1,C2)"

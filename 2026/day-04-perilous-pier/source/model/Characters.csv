@@ -1,0 +1,9 @@
+"Every position of every barcode.
+pebblestream:from(""Numbered"")
+pebblestream:cartesian-product(""Positions"")
+pebblestream:filter(""position"", ""<=""&""length"")",,,,"The color at this position, or ? when it can't be read.","pebblestream:fail
+TRUE when a barcode holds anything but r, o, y, g, b, v or ?."
+number,text,number,number,text,boolean
+,,,,,
+id,barcode,length,position,color,not a color
+,,,,"psosf:=MID(B2,D2,1)","psosf:=ISERROR(FIND(E2,""roygbv?""))"

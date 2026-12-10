@@ -1,0 +1,8 @@
+"How many different colors each instruction would have to print.
+pebblestream:from(""Slot Colors"")
+pebblestream:group(""id"", ""p"", ""slot"")
+pebblestream:sum(""colors"")",,,,1 when one instruction would have to print two colors: this length can't work.
+number,number,number,number,number
+,,,,
+id,p,slot,colors,conflict
+,,,,"psosf:=IF(D2>1,1,0)"

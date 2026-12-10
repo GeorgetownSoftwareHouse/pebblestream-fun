@@ -1,0 +1,6 @@
+"One row per position in a barcode, from 1.
+pebblestream:generate-rows(""'Max Length'!$A$2"")"
+number
+
+position
+psosf:=ROW()-1

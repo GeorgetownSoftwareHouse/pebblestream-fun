@@ -1,0 +1,22 @@
+{
+  "description": "Advent of Code 2026, Day 4 (Perilous Pier): for each damaged barcode, tries every instruction length at once and keeps the shortest one whose repeating pattern agrees with every color that can still be read, then adds up the instructions. Paste your own barcodes into Barcodes, starting at A2 below the barcode header.",
+  "format": "psosf",
+  "format-version": "1.1",
+  "name": "Perilous Pier (2026 Day 4)",
+  "sheets": [
+    "Barcodes",
+    "Numbered",
+    "Max Length",
+    "Positions",
+    "Periods",
+    "Characters",
+    "Known Colors",
+    "Known Slots",
+    "Slot Colors",
+    "Slots",
+    "Period Check",
+    "Shortest",
+    "Printer",
+    "Answer"
+  ]
+}

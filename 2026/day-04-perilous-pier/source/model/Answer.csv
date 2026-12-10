@@ -1,0 +1,5 @@
+Part 1: the total number of instructions.
+number
+
+instructions
+psosf:=SUM(Printer!D:D)

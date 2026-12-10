@@ -1,0 +1,5 @@
+The longest barcode's length: how many positions and instruction lengths to try.
+number
+
+longest
+psosf:=MAX(Numbered!C:C)

@@ -1,0 +1,6 @@
+"Each barcode with a number and its length.
+pebblestream:from(""Barcodes"")",The barcode's number.,How many colors the barcode has.
+text,number,number
+,,
+barcode,id,length
+,psosf:=ROW()-1,psosf:=LEN(A2)

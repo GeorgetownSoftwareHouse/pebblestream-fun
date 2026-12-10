@@ -1,0 +1,6 @@
+"One row per instruction length to try, from 1.
+pebblestream:generate-rows(""'Max Length'!$A$2"")"
+number
+
+p
+psosf:=ROW()-1

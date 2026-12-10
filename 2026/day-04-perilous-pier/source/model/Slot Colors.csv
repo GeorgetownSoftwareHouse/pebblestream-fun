@@ -1,0 +1,7 @@
+"The different colors each instruction would have to print.
+pebblestream:from(""Known Slots"")
+pebblestream:group(""id"", ""p"", ""slot"", ""color"")",,,,Each different color counts once.
+number,number,number,text,number
+,,,,
+id,p,slot,color,colors
+,,,,psosf:=1

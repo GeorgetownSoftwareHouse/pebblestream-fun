@@ -1,0 +1,8 @@
+"Each readable color, under every instruction length that could print its barcode.
+pebblestream:from(""Known Colors"")
+pebblestream:cartesian-product(""Periods"")
+pebblestream:filter(""p"", ""<=""&""length"")",,,,,Which instruction prints this position: the printer repeats every p positions.
+number,number,number,text,number,number
+,,,,,
+id,length,position,color,p,slot
+,,,,,"psosf:=MOD(C2-1,E2)"

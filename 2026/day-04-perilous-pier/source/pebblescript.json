@@ -1,0 +1,341 @@
+{
+  "Barcodes": {
+    "barcode": [
+      {
+        "comment": "Your puzzle input: paste the barcodes starting at A2, one per row. ? marks a color that can't be read."
+      },
+      {
+        "directive": "not-blank"
+      }
+    ]
+  },
+  "Numbered": {
+    "barcode": [
+      {
+        "comment": "Each barcode with a number and its length."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Barcodes"
+        ]
+      }
+    ],
+    "id": [
+      {
+        "comment": "The barcode's number."
+      }
+    ],
+    "length": [
+      {
+        "comment": "How many colors the barcode has."
+      }
+    ]
+  },
+  "Max Length": {
+    "longest": [
+      {
+        "comment": "The longest barcode's length: how many positions and instruction lengths to try."
+      }
+    ]
+  },
+  "Positions": {
+    "position": [
+      {
+        "comment": "One row per position in a barcode, from 1."
+      },
+      {
+        "directive": "generate-rows",
+        "count": {
+          "ref": "'Max Length'!$A$2"
+        }
+      }
+    ]
+  },
+  "Periods": {
+    "p": [
+      {
+        "comment": "One row per instruction length to try, from 1."
+      },
+      {
+        "directive": "generate-rows",
+        "count": {
+          "ref": "'Max Length'!$A$2"
+        }
+      }
+    ]
+  },
+  "Characters": {
+    "id": [
+      {
+        "comment": "Every position of every barcode."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Numbered"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Positions"
+        ]
+      },
+      {
+        "directive": "filter",
+        "conditions": [
+          {
+            "column": "position",
+            "predicate": {
+              "operator": "<=",
+              "column": "length"
+            }
+          }
+        ]
+      }
+    ],
+    "barcode": [],
+    "length": [],
+    "position": [],
+    "color": [
+      {
+        "comment": "The color at this position, or ? when it can't be read."
+      }
+    ],
+    "not a color": [
+      {
+        "directive": "fail"
+      },
+      {
+        "comment": "TRUE when a barcode holds anything but r, o, y, g, b, v or ?."
+      }
+    ]
+  },
+  "Known Colors": {
+    "id": [
+      {
+        "comment": "Only the colors that can be read."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Characters"
+        ]
+      },
+      {
+        "directive": "filter",
+        "conditions": [
+          {
+            "column": "color",
+            "predicate": "<>?"
+          }
+        ]
+      }
+    ],
+    "length": [],
+    "position": [],
+    "color": []
+  },
+  "Known Slots": {
+    "id": [
+      {
+        "comment": "Each readable color, under every instruction length that could print its barcode."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Known Colors"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Periods"
+        ]
+      },
+      {
+        "directive": "filter",
+        "conditions": [
+          {
+            "column": "p",
+            "predicate": {
+              "operator": "<=",
+              "column": "length"
+            }
+          }
+        ]
+      }
+    ],
+    "length": [],
+    "position": [],
+    "color": [],
+    "p": [],
+    "slot": [
+      {
+        "comment": "Which instruction prints this position: the printer repeats every p positions."
+      }
+    ]
+  },
+  "Slot Colors": {
+    "id": [
+      {
+        "comment": "The different colors each instruction would have to print."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Known Slots"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "id",
+          "p",
+          "slot",
+          "color"
+        ]
+      }
+    ],
+    "p": [],
+    "slot": [],
+    "color": [],
+    "colors": [
+      {
+        "comment": "Each different color counts once."
+      }
+    ]
+  },
+  "Slots": {
+    "id": [
+      {
+        "comment": "How many different colors each instruction would have to print."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Slot Colors"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "id",
+          "p",
+          "slot"
+        ]
+      },
+      {
+        "directive": "sum",
+        "column": "colors"
+      }
+    ],
+    "p": [],
+    "slot": [],
+    "colors": [],
+    "conflict": [
+      {
+        "comment": "1 when one instruction would have to print two colors: this length can't work."
+      }
+    ]
+  },
+  "Period Check": {
+    "id": [
+      {
+        "comment": "How many conflicts each instruction length has, per barcode."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Slots"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "id",
+          "p"
+        ]
+      },
+      {
+        "directive": "sum",
+        "column": "conflict",
+        "new-column": "conflicts"
+      }
+    ],
+    "p": [],
+    "conflicts": []
+  },
+  "Shortest": {
+    "id": [
+      {
+        "comment": "The shortest instruction length with no conflicts, per barcode."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Period Check"
+        ]
+      },
+      {
+        "directive": "filter",
+        "conditions": [
+          {
+            "column": "conflicts",
+            "predicate": "<1"
+          }
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "directive": "min",
+        "column": "p",
+        "new-column": "shortest"
+      }
+    ],
+    "shortest": []
+  },
+  "Printer": {
+    "id": [
+      {
+        "comment": "Every barcode with its fewest instructions."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Numbered"
+        ]
+      },
+      {
+        "directive": "outer-join",
+        "sheet": "Shortest",
+        "on": [
+          {
+            "column": "id",
+            "source-column": "id"
+          }
+        ]
+      }
+    ],
+    "barcode": [],
+    "shortest": [],
+    "instructions": [
+      {
+        "comment": "The shortest length, or 1 for a barcode with no readable colors."
+      }
+    ]
+  },
+  "Answer": {
+    "instructions": [
+      {
+        "comment": "Part 1: the total number of instructions."
+      }
+    ]
+  }
+}

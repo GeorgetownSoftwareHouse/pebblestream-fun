@@ -1,0 +1,7 @@
+"How many conflicts each instruction length has, per barcode.
+pebblestream:from(""Slots"")
+pebblestream:group(""id"", ""p"")
+pebblestream:sum(""conflict"", ""conflicts"")",,
+number,number,number
+,,
+id,p,conflicts
