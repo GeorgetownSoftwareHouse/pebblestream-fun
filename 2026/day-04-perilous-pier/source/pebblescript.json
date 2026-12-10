@@ -103,6 +103,11 @@
         "comment": "The color at this position, or ? when it can't be read."
       }
     ],
+    "readable": [
+      {
+        "comment": "TRUE when the color can be read (anything but ?)."
+      }
+    ],
     "not a color": [
       {
         "directive": "fail"
@@ -127,8 +132,7 @@
         "directive": "filter",
         "conditions": [
           {
-            "column": "color",
-            "predicate": "<>?"
+            "column": "readable"
           }
         ]
       }

@@ -33,7 +33,7 @@
     },
     {
       "name": "Known Colors",
-      "role": "filter: only the colors that can be read."
+      "role": "filter: only the colors that can be read (readable is TRUE)."
     },
     {
       "name": "Known Slots",
@@ -157,6 +157,7 @@
   ],
   "lesson": "filter runs before group on the same worksheet, so Shortest drops the conflicting lengths and takes the minimum in one step.",
   "spec_findings": [
+    "Zen doesn't support a filter value of \"<>?\": Known Colors came out empty and the next worksheet stopped. The checker passed it, and the reference doesn't say which literal values filter accepts. Claude switched to a TRUE/FALSE readable column.",
     "The reference names equal as a group sub-directive but doesn't say what it does, so counting distinct colors takes two groups.",
     "outer-join leaves a joined column empty when nothing matches; ISBLANK turns that into the one-instruction answer."
   ],

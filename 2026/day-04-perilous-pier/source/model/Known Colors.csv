@@ -1,6 +1,6 @@
 "Only the colors that can be read.
 pebblestream:from(""Characters"")
-pebblestream:filter(""color"", ""<>?"")",,,
+pebblestream:filter(""readable"")",,,
 number,number,number,text
 ,,,
 id,length,position,color

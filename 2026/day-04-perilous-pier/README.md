@@ -25,7 +25,7 @@ Claude, Anthropic's AI, wrote this solution: the PebbleScript directives in JSON
 | Positions | generate-rows: one row per position. |
 | Periods | generate-rows: one row per pattern length to try. |
 | Characters | cartesian-product: every position of every barcode. |
-| Known Colors | filter: only the colors that can be read. |
+| Known Colors | filter: only the colors that can be read (readable is TRUE). |
 | Known Slots | cartesian-product: each color under every pattern length. |
 | Slot Colors | group: the different colors each instruction must print. |
 | Slots | group and sum: instructions asked to print two colors. |
@@ -42,6 +42,7 @@ Claude, Anthropic's AI, wrote this solution: the PebbleScript directives in JSON
 
 **What the specs taught us:** filter runs before group on the same worksheet, so Shortest drops the conflicting lengths and takes the minimum in one step.
 
+- Zen doesn't support a filter value of "<>?": Known Colors came out empty and the next worksheet stopped. The checker passed it, and the reference doesn't say which literal values filter accepts. Claude switched to a TRUE/FALSE readable column.
 - The reference names equal as a group sub-directive but doesn't say what it does, so counting distinct colors takes two groups.
 - outer-join leaves a joined column empty when nothing matches; ISBLANK turns that into the one-instruction answer.
 
@@ -92,7 +93,7 @@ Each directive is written in the header comment of its column, exactly as below.
 | Directive | What it does |
 | --- | --- |
 | `pebblestream:from("Characters")` | Takes every row of “Characters” as this worksheet's starting rows. |
-| `pebblestream:filter("color", "<>?")` | Keeps only the rows where “color” isn't “?”. |
+| `pebblestream:filter("readable")` | Keeps only the rows where “readable” is TRUE. |
 
 **Known Slots**, column `id`
 
