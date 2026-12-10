@@ -10,6 +10,8 @@ Twenty-eight worksheets, each doing one thing, with fail and warn checks.
 
 The twist: Claude writes every solution, as a public test of our PebbleScript and PSOSF specifications. Two lessons today: a filter value of "<>?" passed our checker but not Zen, and the checker should warn before a model outgrows Excel's rows.
 
+Then I ran it in Zen on my own input: both answers right, well within Excel's rows.
+
 Save this for the next time someone tells you Excel can't do real logic.
 
 The spreadsheet, how to install Zen, and the earlier puzzles are in the first comment.
