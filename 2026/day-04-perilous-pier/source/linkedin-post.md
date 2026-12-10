@@ -1,16 +1,16 @@
 A spreadsheet just repaired a pile of damaged barcodes. No VBA, no macros, no lookup formulas.
 
-Day 4 of Advent of Code 2026, Perilous Pier: barcodes are strings of colors, some unreadable. A printer repeats a short pattern until the barcode is long enough, and every instruction costs money. What's the shortest pattern that reprints each barcode? Then part 2 reveals the list was never a list: it's one very long barcode.
+Day 4 of Advent of Code 2026, Perilous Pier: barcodes are strings of colors, some unreadable. A printer repeats a short pattern, and every instruction costs money. What's the shortest pattern that reprints each barcode? Then part 2 reveals the list was one very long barcode all along.
 
-The obvious approach is a loop. Claude tried every length at once instead: a cartesian product puts each readable color under every pattern length, grouping finds instructions asked to print two colors, and the smallest clean length wins.
+Claude skipped the obvious loop and tried every length at once: a cartesian product puts each readable color under every pattern length, grouping finds instructions asked to print two colors, and the smallest clean length wins.
 
-Part 2 is where Excel pushed back. Trying every length against every color of the long barcode needs 13.2 million rows, and Excel stops at about one million. So Claude screens first: 30 sample colors, each compared with the color exactly that many places along, rule out almost every length in 600,000 rows. The 20 smallest survivors then get a full check against every color. The screen can't drop a length that works, so the answer stays exact. Slides 6 and 7 show how.
+Part 2 got interesting. Claude's first draft needed 13.2 million rows. Flow handles that without blinking, because it isn't bound by Excel's grid, a big part of why Pebble Stream exists. But Zen is where you build and test models inside Excel, with Excel's million-row ceiling, and nobody should be crunching 13 million rows there anyway.
 
-Twenty-eight worksheets, each doing one thing, with fail and warn checks.
+So Claude got smarter. A quick screen of 30 sample colors rules out almost every length in 600,000 rows, and only the 20 smallest survivors get the full check. The answer stays exact. I'd want that design even without the ceiling: fewer cells means faster execution, wherever the model runs. Slides 6 and 7 show how.
 
-The twist: Claude writes every solution, as a public test of our PebbleScript and PSOSF specifications. Two lessons today: a filter value of "<>?" passed our checker but not Zen, and the checker should warn before a model outgrows Excel's rows.
+I ran it in Zen on my own input, and both answers were right.
 
-Then I ran it in Zen on my own input: both answers right, well within Excel's rows.
+The twist: Claude writes every solution, as a public test of our PebbleScript and PSOSF specifications. Today's lessons: a filter value of "<>?" passed our checker but not Zen, and the checker should warn before a model outgrows Excel.
 
 Save this for the next time someone tells you Excel can't do real logic.
 
