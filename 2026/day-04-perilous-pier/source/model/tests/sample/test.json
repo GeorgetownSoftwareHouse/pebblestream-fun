@@ -1,4 +1,4 @@
 {
-  "description": "200 made-up barcodes need the expected number of instructions.",
+  "description": "200 made-up barcodes need the expected instructions for both parts.",
   "expect": "pass"
 }

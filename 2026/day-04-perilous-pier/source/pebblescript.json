@@ -30,6 +30,11 @@
       {
         "comment": "How many colors the barcode has."
       }
+    ],
+    "start": [
+      {
+        "comment": "How many colors come before this barcode when the lines are joined into one: where it starts in the long barcode, counting from 0."
+      }
     ]
   },
   "Max Length": {
@@ -97,6 +102,7 @@
     ],
     "barcode": [],
     "length": [],
+    "start": [],
     "position": [],
     "color": [
       {
@@ -114,6 +120,11 @@
       },
       {
         "comment": "TRUE when a barcode holds anything but r, o, y, g, b, v or ?."
+      }
+    ],
+    "spot": [
+      {
+        "comment": "Where this color sits in the one long barcode, counting from 0."
       }
     ]
   },
@@ -139,7 +150,13 @@
     ],
     "length": [],
     "position": [],
-    "color": []
+    "color": [],
+    "spot": [],
+    "code": [
+      {
+        "comment": "The color as a number from 1 to 6, so a group can take its smallest and largest."
+      }
+    ]
   },
   "Known Slots": {
     "id": [
@@ -339,6 +356,165 @@
     "instructions": [
       {
         "comment": "Part 1: the total number of instructions."
+      }
+    ],
+    "fewest": [
+      {
+        "comment": "Part 2: the fewest instructions that reprint the one long barcode."
+      }
+    ],
+    "limit too low": [
+      {
+        "directive": "warn"
+      },
+      {
+        "comment": "TRUE when no length up to the search limit works: raise the limit in Search Limit."
+      }
+    ]
+  },
+  "Search Limit": {
+    "limit": [
+      {
+        "comment": "Part 2: the longest instruction list to try. Raise it if Answer warns that nothing fit."
+      },
+      {
+        "directive": "not-blank"
+      }
+    ]
+  },
+  "Total Length": {
+    "total": [
+      {
+        "comment": "How many colors the one long barcode has."
+      }
+    ],
+    "to try": [
+      {
+        "comment": "How many instruction lengths to try: the long barcode's length or the search limit, whichever is smaller."
+      }
+    ]
+  },
+  "Lengths": {
+    "q": [
+      {
+        "comment": "One row per instruction length to try on the long barcode, from 1."
+      },
+      {
+        "directive": "generate-rows",
+        "count": {
+          "ref": "'Total Length'!$B$2"
+        }
+      }
+    ]
+  },
+  "Long Slots": {
+    "spot": [
+      {
+        "comment": "Each readable color of the long barcode, under every instruction length to try."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Known Colors"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Lengths"
+        ]
+      }
+    ],
+    "code": [],
+    "q": [],
+    "slot": [
+      {
+        "comment": "Which instruction prints this spot when the printer repeats every q colors."
+      }
+    ]
+  },
+  "Long Slot Colors": {
+    "q": [
+      {
+        "comment": "For each length and instruction, the smallest and largest color asked of it."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Long Slots"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "q",
+          "slot"
+        ]
+      },
+      {
+        "directive": "min",
+        "column": "code",
+        "new-column": "low"
+      },
+      {
+        "directive": "max",
+        "column": "code",
+        "new-column": "high"
+      }
+    ],
+    "slot": [],
+    "low": [],
+    "high": [],
+    "conflict": [
+      {
+        "comment": "1 when the instruction would have to print two different colors."
+      }
+    ]
+  },
+  "Long Check": {
+    "q": [
+      {
+        "comment": "How many instructions conflict at each length."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Long Slot Colors"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "q"
+        ]
+      },
+      {
+        "directive": "sum",
+        "column": "conflict",
+        "new-column": "conflicts"
+      }
+    ],
+    "conflicts": []
+  },
+  "Fewest": {
+    "q": [
+      {
+        "comment": "Every length that prints the long barcode with no conflicts."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Long Check"
+        ]
+      },
+      {
+        "directive": "filter",
+        "conditions": [
+          {
+            "column": "conflicts",
+            "predicate": "<1"
+          }
+        ]
       }
     ]
   }

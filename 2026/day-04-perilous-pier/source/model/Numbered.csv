@@ -1,6 +1,6 @@
 "Each barcode with a number and its length.
-pebblestream:from(""Barcodes"")",The barcode's number.,How many colors the barcode has.
-text,number,number
-,,
-barcode,id,length
-,psosf:=ROW()-1,psosf:=LEN(A2)
+pebblestream:from(""Barcodes"")",The barcode's number.,How many colors the barcode has.,"How many colors come before this barcode when the lines are joined into one: where it starts in the long barcode, counting from 0."
+text,number,number,number
+,,,
+barcode,id,length,start
+,psosf:=ROW()-1,psosf:=LEN(A2),psosf:=SUM(C$1:C1)

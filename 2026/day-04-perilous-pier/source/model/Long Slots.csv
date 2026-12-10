@@ -1,0 +1,7 @@
+"Each readable color of the long barcode, under every instruction length to try.
+pebblestream:from(""Known Colors"")
+pebblestream:cartesian-product(""Lengths"")",,,Which instruction prints this spot when the printer repeats every q colors.
+number,number,number,number
+,,,
+spot,code,q,slot
+,,,"psosf:=MOD(A2,C2)"

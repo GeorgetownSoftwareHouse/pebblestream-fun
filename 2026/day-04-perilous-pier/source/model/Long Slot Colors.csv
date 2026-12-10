@@ -1,0 +1,9 @@
+"For each length and instruction, the smallest and largest color asked of it.
+pebblestream:from(""Long Slots"")
+pebblestream:group(""q"", ""slot"")
+pebblestream:min(""code"", ""low"")
+pebblestream:max(""code"", ""high"")",,,,1 when the instruction would have to print two different colors.
+number,number,number,number,number
+,,,,
+q,slot,low,high,conflict
+,,,,"psosf:=IF(C2<>D2,1,0)"

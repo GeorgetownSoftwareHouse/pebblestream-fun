@@ -1,6 +1,7 @@
 "Only the colors that can be read.
 pebblestream:from(""Characters"")
-pebblestream:filter(""readable"")",,,
-number,number,number,text
-,,,
-id,length,position,color
+pebblestream:filter(""readable"")",,,,,"The color as a number from 1 to 6, so a group can take its smallest and largest."
+number,number,number,text,number,number
+,,,,,
+id,length,position,color,spot,code
+,,,,,"psosf:=FIND(D2,""roygbv"")"

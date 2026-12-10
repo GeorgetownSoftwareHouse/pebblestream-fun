@@ -205,19 +205,30 @@ def flow_svg(worksheets, edges):
     bands = (ndepth + per_band - 1) // per_band
     cols_in_band = min(ndepth, per_band)
     W, H, bw, bh = 1100, 420, 175, 56
-    band_h = H / bands
     gap = (W - cols_in_band * bw) / max(cols_in_band - 1, 1)
     slots = {}
     for n in names:
         slots.setdefault(depth[n], []).append(n)
+    # Each band is as tall as its busiest column needs, so stacked boxes never
+    # overlap; a map taller than the slide's 420 pixels is drawn smaller.
+    step = bh + 12
+    need = [0] * bands
+    for d, ns in slots.items():
+        need[d // per_band] = max(need[d // per_band], len(ns))
+    even = H / bands
+    band_hs = [k * step + bh * 0.6 if max(need) * step + bh * 0.6 > even else even for k in need]
+    tops = [sum(band_hs[:i]) for i in range(bands)]
+    H = sum(band_hs)
+    scale = min(1, 420 / H)
     pos, band_of = {}, {}
     for d, ns in slots.items():
         band, col = divmod(d, per_band)
+        bh_band = band_hs[band]
         for i, n in enumerate(ns):
-            y = band * band_h + (band_h / (len(ns) + 1)) * (i + 1) - bh / 2
+            y = tops[band] + (bh_band / (len(ns) + 1)) * (i + 1) - bh / 2
             pos[n] = (col * (bw + gap), y)
             band_of[n] = band
-    parts = [f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" xmlns="http://www.w3.org/2000/svg">',
+    parts = [f'<svg viewBox="0 0 {W} {H:.0f}" width="{W * scale:.0f}" height="{H * scale:.0f}" xmlns="http://www.w3.org/2000/svg">',
              f'<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">'
              f'<path d="M0,0 L10,5 L0,10 z" fill="{MUTED}"/></marker></defs>']
     for a, b in edges:

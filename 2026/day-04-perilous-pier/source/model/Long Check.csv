@@ -1,0 +1,7 @@
+"How many instructions conflict at each length.
+pebblestream:from(""Long Slot Colors"")
+pebblestream:group(""q"")
+pebblestream:sum(""conflict"", ""conflicts"")",
+number,number
+,
+q,conflicts

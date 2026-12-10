@@ -1,0 +1,5 @@
+{
+  "description": "A search limit below the answer warns that no length fit.",
+  "expect": "warn",
+  "message": "limit too low"
+}

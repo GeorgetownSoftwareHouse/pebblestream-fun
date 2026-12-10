@@ -1,12 +1,14 @@
 A spreadsheet just repaired a pile of damaged barcodes. No VBA, no macros, no lookup formulas.
 
-Day 4 of Advent of Code 2026, Perilous Pier: barcodes are strings of colors, some unreadable. A printer repeats a short pattern until the barcode is long enough, and every instruction costs money. What's the shortest pattern that reprints each barcode?
+Day 4 of Advent of Code 2026, Perilous Pier: barcodes are strings of colors, some unreadable. A printer repeats a short pattern until the barcode is long enough, and every instruction costs money. What's the shortest pattern that reprints each barcode? Then part 2 reveals the list was never a list: it's one very long barcode.
 
-The obvious approach is a loop: try length 1, then 2, then 3, until one fits. Claude tried every length at once instead. A cartesian product puts each readable color under every possible pattern length. Two groups count the different colors each instruction would have to print, and any instruction asked for two colors rules its length out. One more worksheet filters out those lengths and takes the minimum, and an outer-join makes sure a fully unreadable barcode still costs one instruction. Slides 4 and 5 show how.
+The obvious approach is a loop: try length 1, then 2, then 3, until one fits. Claude tried every length at once instead. A cartesian product puts each readable color under every possible pattern length, and grouping finds any instruction that would have to print two colors. A filter drops those lengths, and the smallest survivor wins.
 
-Fourteen worksheets, each doing one thing, and a fail check for anything that isn't a color.
+Part 2 reuses the idea with one trick: colors become numbers 1 to 6, so one group with min and max catches every clash. Slides 4 to 6 show how.
 
-The twist: Claude writes every solution, as a public test of our PebbleScript and PSOSF specifications. Today's lesson: on one worksheet, filter runs before group, so throwing out the bad lengths and picking the smallest one is a single step.
+Twenty-one worksheets, each doing one thing, a fail check for anything that isn't a color, and a warn if the search limit is too low.
+
+The twist: Claude writes every solution, as a public test of our PebbleScript and PSOSF specifications. Today's lesson was a real one: a filter value of "<>?" passed our checker but not Zen. Claude rewrote it, and the spec gets a fix.
 
 Save this for the next time someone tells you Excel can't do real logic.
 
