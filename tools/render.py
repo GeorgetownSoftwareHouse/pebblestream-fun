@@ -116,7 +116,15 @@ def describe(item, notes=None):
             elif isinstance(pr, dict):
                 conds.append(f"“{c['column']}” matches {pr['ref']}")
             else:
-                conds.append(f"“{c['column']}” is “{pr}”")
+                ops = [(">=", "is at least"), ("<=", "is at most"), ("<>", "isn't"),
+                       (">", "is greater than"), ("<", "is less than"), ("=", "is")]
+                op = next(((o, w) for o, w in ops if str(pr).startswith(o)), None)
+                if op:
+                    v = str(pr)[len(op[0]):]
+                    shown = v if v.replace(".", "", 1).lstrip("-").isdigit() else f"“{v}”"
+                    conds.append(f"“{c['column']}” {op[1]} {shown}")
+                else:
+                    conds.append(f"“{c['column']}” is “{pr}”")
         when = "after the other directives, " if d == "prune" else ""
         return f"Keeps only the rows {when}where " + " and ".join(conds) + "."
     if d in ("join", "outer-join"):
@@ -339,7 +347,7 @@ How to install Zen and run this puzzle (image above):
 2. Open it in Excel, desktop or web.
 3. Add the free Zen add-in: Home → Add-ins → search "Pebble Stream Zen" → Add. Or get it on Microsoft AppSource: {ZEN_URL}
 4. Sign up in Zen with your email.
-5. Paste your puzzle input into {first_sheet}, then click Validate and Execute.{earlier_text}
+5. On the {first_sheet} worksheet, keep the header "{input_header(day_dir, story)}" in A1 and paste your puzzle input starting at A2, one line per cell. Then click Validate and Execute.{earlier_text}
 
 New to PebbleScript? https://docs.pebblestream.com
 Why we're doing this: {REPO_URL}/blob/main/about-advent-of-code.md
@@ -383,13 +391,22 @@ def logo_tag(name, height):
     return ""
 
 
-def install_html(story):
+def input_header(day_dir, story):
+    """The input worksheet's first header, read from the model, for the paste instructions."""
+    import csv
+    with open(Path(day_dir) / "source" / "model" / f"{story['worksheets'][0]['name']}.csv", newline="", encoding="utf-8") as f:
+        rows = csv.reader(f)
+        for _ in range(3): next(rows)
+        return next(rows)[0]
+
+
+def install_html(story, day_dir):
     steps = [
         ("Download", f"Get {story['slug']}.xlsx from this puzzle's folder in the pebblestream-fun repository on GitHub."),
         ("Open in Excel", "Desktop or Excel on the web. If Excel shows Protected View, click Enable Editing."),
         ("Add Zen", "Home → Add-ins → search “Pebble Stream Zen” → Add. Or install it from Microsoft AppSource."),
         ("Sign up free", "Open Zen and sign up with your email. Enter the code we email you."),
-        ("Run it", "Paste your puzzle input into the input worksheet. In Zen, click Validate, then Execute."),
+        ("Run it", f"Paste your puzzle input into {story['worksheets'][0]['name']} at A2, below the “{input_header(day_dir, story)}” header. In Zen, click Validate, then Execute."),
     ]
     rows = "".join(f'<div class="st"><div class="n">{i}</div><div><h3>{esc(t)}</h3><p>{esc(x)}</p></div></div>'
                    for i, (t, x) in enumerate(steps, 1))
@@ -429,7 +446,7 @@ def render_install(day_dir):
     with sync_playwright() as p:
         b = launch(p)
         pg = b.new_page(viewport={"width": 1080, "height": 1350})
-        pg.set_content(install_html(story), wait_until="load")
+        pg.set_content(install_html(story, day_dir), wait_until="load")
         pg.screenshot(path=out, clip={"x": 0, "y": 0, "width": 1080, "height": 1350})
         b.close()
     print(f"Wrote {out}")

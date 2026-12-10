@@ -6,7 +6,7 @@ How to install Zen and run this puzzle (image above):
 2. Open it in Excel, desktop or web.
 3. Add the free Zen add-in: Home → Add-ins → search "Pebble Stream Zen" → Add. Or get it on Microsoft AppSource: https://appsource.microsoft.com/product/office/WA200006982
 4. Sign up in Zen with your email.
-5. Paste your puzzle input into Container IDs, then click Validate and Execute.
+5. On the Container IDs worksheet, keep the header "container id" in A1 and paste your puzzle input starting at A2, one line per cell. Then click Validate and Execute.
 
 New to PebbleScript? https://docs.pebblestream.com
 Why we're doing this: https://github.com/GeorgetownSoftwareHouse/pebblestream-fun/blob/main/about-advent-of-code.md

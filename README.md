@@ -8,6 +8,7 @@ New to Advent of Code, or wondering why we're doing this? Read [Advent of Code, 
 
 | Puzzle | Title | Download | LinkedIn | Original |
 | --- | --- | --- | --- | --- |
+| 2026 · Day 4 | [Perilous Pier](2026/day-04-perilous-pier) | [Spreadsheet](https://github.com/GeorgetownSoftwareHouse/pebblestream-fun/raw/main/2026/day-04-perilous-pier/perilous-pier.xlsx) | [Carousel](2026/day-04-perilous-pier/perilous-pier-carousel.pdf) | [Puzzle](https://adventofcode.com/2026/day/4) |
 | 2026 · Day 3 | [Foggy Forest](2026/day-03-foggy-forest) | [Spreadsheet](https://github.com/GeorgetownSoftwareHouse/pebblestream-fun/raw/main/2026/day-03-foggy-forest/foggy-forest.xlsx) | [Carousel](2026/day-03-foggy-forest/foggy-forest-carousel.pdf) | [Puzzle](https://adventofcode.com/2026/day/3) |
 | 2026 · Day 2 | [Fulminating Farmland](2026/day-02-fulminating-farmland) | [Spreadsheet](https://github.com/GeorgetownSoftwareHouse/pebblestream-fun/raw/main/2026/day-02-fulminating-farmland/fulminating-farmland.xlsx) | [Carousel](2026/day-02-fulminating-farmland/fulminating-farmland-carousel.pdf) | [Puzzle](https://adventofcode.com/2026/day/2) |
 | 2026 · Day 1 | [Dusty Shed](2026/day-01-dusty-shed) | [Spreadsheet](https://github.com/GeorgetownSoftwareHouse/pebblestream-fun/raw/main/2026/day-01-dusty-shed/dusty-shed.xlsx) | [Carousel](2026/day-01-dusty-shed/dusty-shed-carousel.pdf) | [Puzzle](https://adventofcode.com/2026/day/1) |

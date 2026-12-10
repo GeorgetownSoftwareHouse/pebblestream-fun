@@ -6,7 +6,7 @@ How to install Zen and run this puzzle (image above):
 2. Open it in Excel, desktop or web.
 3. Add the free Zen add-in: Home → Add-ins → search "Pebble Stream Zen" → Add. Or get it on Microsoft AppSource: https://appsource.microsoft.com/product/office/WA200006982
 4. Sign up in Zen with your email.
-5. Paste your puzzle input into Program, then click Validate and Execute.
+5. On the Program worksheet, keep the header "program" in A1 and paste your puzzle input starting at A2, one line per cell. Then click Validate and Execute.
 
 Earlier puzzles:
 Day 1, Dusty Shed: https://github.com/GeorgetownSoftwareHouse/pebblestream-fun/tree/main/2026/day-01-dusty-shed
