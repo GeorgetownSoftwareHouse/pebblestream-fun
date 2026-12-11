@@ -1,5 +1,5 @@
 {
-  "description": "Advent of Code 2026, Day 5 (Rhythmic Factory): splits a line of microwave buttons into rows, presses every button on every value reached so far, three times over, with cartesian products, keeps each distinct value with group, and adds them up. Paste your own line of buttons into Buttons!A2, below the buttons header.",
+  "description": "Advent of Code 2026, Day 5 (Rhythmic Factory): splits a line of microwave buttons into rows, presses every button on every value reached so far, three times over, with cartesian products, with a stay button so three presses also cover fewer, keeps each distinct value with group, and adds them up. Paste your own line of buttons into Buttons!A2, below the buttons header.",
   "format": "psosf",
   "format-version": "1.1",
   "name": "Rhythmic Factory (2026 Day 5)",
@@ -14,7 +14,6 @@
     "Reached 2",
     "Press 3",
     "Reached 3",
-    "All Values",
     "Answer"
   ]
 }

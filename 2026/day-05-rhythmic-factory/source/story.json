@@ -5,7 +5,7 @@
   "title": "Rhythmic Factory",
   "puzzle_url": "https://adventofcode.com/2026/day/5",
   "one_liner": "A fancy microwave with strange buttons: type digits, multiply, divide, swap digits, convert to octal, backspace. Which numbers can you reach in at most three presses?",
-  "hook": "Press every button on every number at once, three times over, and let grouping keep each number once.",
+  "hook": "Press every button on every number at once, three times over, with a stay button for fewer presses, and let grouping keep each number once.",
   "worksheets": [
     {
       "name": "Buttons",
@@ -13,11 +13,11 @@
     },
     {
       "name": "Button Count",
-      "role": "How many buttons: one per [."
+      "role": "How many buttons, plus one for stay."
     },
     {
       "name": "Button List",
-      "role": "generate-rows: one row per button, split and read by formulas, with a fail check."
+      "role": "generate-rows: row 0 is a stay button, then one row per button, read by formulas, with a fail check."
     },
     {
       "name": "Start",
@@ -45,11 +45,7 @@
     },
     {
       "name": "Reached 3",
-      "role": "group: each value once."
-    },
-    {
-      "name": "All Values",
-      "role": "from four sheets at once, then group: every value counted once."
+      "role": "group: every value within three presses, once."
     },
     {
       "name": "Answer",
@@ -106,23 +102,7 @@
       "Reached 3"
     ],
     [
-      "Start",
-      "All Values"
-    ],
-    [
-      "Reached 1",
-      "All Values"
-    ],
-    [
-      "Reached 2",
-      "All Values"
-    ],
-    [
       "Reached 3",
-      "All Values"
-    ],
-    [
-      "All Values",
       "Answer"
     ]
   ],
@@ -130,20 +110,26 @@
     {
       "kicker": "One press",
       "worksheet": "Press 2",
-      "column": "value",
+      "column": "v1",
       "caption": "Every value reached so far, under every button. One formula works out what the screen shows next.",
       "extras": [
         {
-          "code": "next: =IF(B2=\"type\", ..., IF(B2=\"oct\", NUMBERVALUE(BASE(A2, 8)), INT(A2/10)))",
-          "english": "Type, multiply, divide, swap, octal or backspace, picked by the button's kind."
+          "code": "v2: =IF(B2=\"stay\", A2, IF(B2=\"type\", ..., INT(A2/10)))",
+          "english": "Stay, type, multiply, divide, swap, octal or backspace, picked by the button's kind."
         }
       ]
     },
     {
-      "kicker": "Counted once",
-      "worksheet": "All Values",
-      "column": "value",
-      "caption": "from takes rows from four worksheets at once, and group keeps each value a single time."
+      "kicker": "Stay where you are",
+      "worksheet": "Button List",
+      "column": "n",
+      "caption": "Row 0 is a stay button that leaves the screen alone. With it, three presses also cover one and two, so the last group holds every answer.",
+      "extras": [
+        {
+          "code": "button: =IF(A2=0, \"[stay]\", MID(...))",
+          "english": "Row 0 becomes the stay button; the rest are split out of the line."
+        }
+      ]
     }
   ],
   "checks": [
@@ -151,14 +137,13 @@
     "not-blank makes sure the line of buttons was pasted.",
     "Two tests travel inside the file: a made-up microwave, and a button that can't be read."
   ],
-  "lesson": "from can stack several worksheets, so collecting the values from every press takes one directive.",
+  "lesson": "Column names must stay unique through every stage of a worksheet, so each press gets its own: v0 to v3.",
   "spec_findings": [
-    "The reference shows from with two worksheets but doesn't say it stacks their rows, or what happens when their columns differ. This model relies on stacking.",
-    "VALUE isn't on the supported function list, so text becomes a number with NUMBERVALUE. A worksheet holding only =0 counts as input, so Start holds a typed 0."
+    "Zen rejected renaming a grouped column to value when value was already taken. The checker passed it and should catch it.",
+    "VALUE isn't supported, so NUMBERVALUE turns text into numbers. A sheet holding only =0 counts as input, so Start holds a typed 0."
   ],
   "verified": false,
   "directive_notes": {
-    "pebblestream:generate-rows(\"'Button Count'!$A$2\")": "Makes one row for each button on the microwave.",
-    "pebblestream:from(\"Start\", \"Reached 1\", \"Reached 2\", \"Reached 3\")": "Stacks the rows of all four worksheets as this worksheet's starting rows."
+    "pebblestream:generate-rows(\"'Button Count'!$B$2\")": "Makes one row for each button, plus one for the stay button."
   }
 }

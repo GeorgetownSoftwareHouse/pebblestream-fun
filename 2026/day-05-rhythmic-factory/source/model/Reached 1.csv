@@ -1,7 +1,6 @@
-"Each distinct value on the screen after 1 press.
+"Each distinct value reachable in at most 1 press.
 pebblestream:from(""Press 1"")
-pebblestream:group(""next"")
-pebblestream:header-map(""next"", ""value"")"
+pebblestream:group(""v1"")"
 number
 
-value
+v1

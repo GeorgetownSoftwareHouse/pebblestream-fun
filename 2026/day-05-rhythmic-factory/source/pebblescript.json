@@ -14,17 +14,22 @@
       {
         "comment": "How many buttons the microwave has: one for each [."
       }
+    ],
+    "rows": [
+      {
+        "comment": "One more, for the stay button."
+      }
     ]
   },
   "Button List": {
     "n": [
       {
-        "comment": "One row per button, numbered from 1."
+        "comment": "One row per button, numbered from 1, plus row 0: a stay button that leaves the screen alone, so three presses also cover one or two."
       },
       {
         "directive": "generate-rows",
         "count": {
-          "ref": "'Button Count'!$A$2"
+          "ref": "'Button Count'!$B$2"
         }
       }
     ],
@@ -45,7 +50,7 @@
     ],
     "kind": [
       {
-        "comment": "type appends digits; mul, div, swap, oct and bksp do the rest."
+        "comment": "type appends digits; mul, div, swap, oct, bksp and stay do the rest."
       }
     ],
     "a": [
@@ -68,16 +73,16 @@
     ]
   },
   "Start": {
-    "value": [
+    "v0": [
       {
         "comment": "The screen starts at 0, before any button is pressed. Leave it as is."
       }
     ]
   },
   "Press 1": {
-    "value": [
+    "v0": [
       {
-        "comment": "Every value reached so far, with every button: press number 1."
+        "comment": "Every value reached so far, under every button (stay included): press number 1."
       },
       {
         "directive": "from",
@@ -95,16 +100,16 @@
     "kind": [],
     "a": [],
     "b": [],
-    "next": [
+    "v1": [
       {
         "comment": "What the screen shows after pressing this button."
       }
     ]
   },
   "Reached 1": {
-    "value": [
+    "v1": [
       {
-        "comment": "Each distinct value on the screen after 1 press."
+        "comment": "Each distinct value reachable in at most 1 press."
       },
       {
         "directive": "from",
@@ -115,24 +120,15 @@
       {
         "directive": "group",
         "columns": [
-          "next"
-        ]
-      },
-      {
-        "directive": "header-map",
-        "mappings": [
-          {
-            "column": "next",
-            "new-column": "value"
-          }
+          "v1"
         ]
       }
     ]
   },
   "Press 2": {
-    "value": [
+    "v1": [
       {
-        "comment": "Every value reached so far, with every button: press number 2."
+        "comment": "Every value reached so far, under every button (stay included): press number 2."
       },
       {
         "directive": "from",
@@ -150,16 +146,16 @@
     "kind": [],
     "a": [],
     "b": [],
-    "next": [
+    "v2": [
       {
         "comment": "What the screen shows after pressing this button."
       }
     ]
   },
   "Reached 2": {
-    "value": [
+    "v2": [
       {
-        "comment": "Each distinct value on the screen after 2 presses."
+        "comment": "Each distinct value reachable in at most 2 presses."
       },
       {
         "directive": "from",
@@ -170,24 +166,15 @@
       {
         "directive": "group",
         "columns": [
-          "next"
-        ]
-      },
-      {
-        "directive": "header-map",
-        "mappings": [
-          {
-            "column": "next",
-            "new-column": "value"
-          }
+          "v2"
         ]
       }
     ]
   },
   "Press 3": {
-    "value": [
+    "v2": [
       {
-        "comment": "Every value reached so far, with every button: press number 3."
+        "comment": "Every value reached so far, under every button (stay included): press number 3."
       },
       {
         "directive": "from",
@@ -205,16 +192,16 @@
     "kind": [],
     "a": [],
     "b": [],
-    "next": [
+    "v3": [
       {
         "comment": "What the screen shows after pressing this button."
       }
     ]
   },
   "Reached 3": {
-    "value": [
+    "v3": [
       {
-        "comment": "Each distinct value on the screen after 3 presses."
+        "comment": "Each distinct value reachable in at most 3 presses."
       },
       {
         "directive": "from",
@@ -225,38 +212,7 @@
       {
         "directive": "group",
         "columns": [
-          "next"
-        ]
-      },
-      {
-        "directive": "header-map",
-        "mappings": [
-          {
-            "column": "next",
-            "new-column": "value"
-          }
-        ]
-      }
-    ]
-  },
-  "All Values": {
-    "value": [
-      {
-        "comment": "Every value reachable in at most three presses, counted once."
-      },
-      {
-        "directive": "from",
-        "sheets": [
-          "Start",
-          "Reached 1",
-          "Reached 2",
-          "Reached 3"
-        ]
-      },
-      {
-        "directive": "group",
-        "columns": [
-          "value"
+          "v3"
         ]
       }
     ]
