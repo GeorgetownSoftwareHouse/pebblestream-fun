@@ -1,0 +1,7 @@
+"Part 2: every value reached so far, under every button (stay included): round 20 of 20.
+pebblestream:from(""Seen 19"")
+pebblestream:cartesian-product(""Button List"")",,,,"What the button would show, before the four-digit limit.",What the screen shows: more than four digits means the button does nothing.
+number,text,text,text,number,number
+,,,,,
+u19,kind,a,b,raw,u20
+,,,,"psosf:=IF(B2=""stay"",A2,IF(B2=""type"",IF(A2=0,NUMBERVALUE(C2),NUMBERVALUE(A2&C2)),IF(B2=""mul"",A2*NUMBERVALUE(C2),IF(B2=""div"",INT(A2/NUMBERVALUE(C2)),IF(B2=""swap"",NUMBERVALUE(SUBSTITUTE(A2&"""",C2,D2)),IF(B2=""oct"",NUMBERVALUE(BASE(A2,8)),INT(A2/10)))))))","psosf:=IF(E2>9999,A2,E2)"

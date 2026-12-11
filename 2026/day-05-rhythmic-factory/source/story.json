@@ -4,8 +4,8 @@
   "day": 5,
   "title": "Rhythmic Factory",
   "puzzle_url": "https://adventofcode.com/2026/day/5",
-  "one_liner": "A fancy microwave with strange buttons: type digits, multiply, divide, swap digits, convert to octal, backspace. Which numbers can you reach in at most three presses?",
-  "hook": "Press every button on every number at once, three times over, with a stay button for fewer presses, and let grouping keep each number once.",
+  "one_liner": "A fancy microwave with strange buttons: type digits, multiply, divide, swap digits, convert to octal, backspace. Part 1: every number within three presses. Part 2: every number at all, on a four-digit screen.",
+  "hook": "Press every button on every number at once, round after round, with a stay button for fewer presses, and let grouping keep each number once.",
   "worksheets": [
     {
       "name": "Buttons",
@@ -48,8 +48,20 @@
       "role": "group: every value within three presses, once."
     },
     {
+      "name": "Step 1",
+      "role": "Part 2: every button on 0, with the four-digit limit."
+    },
+    {
+      "name": "Seen 1",
+      "role": "group: each value once."
+    },
+    {
+      "name": "Steps 2 to 20",
+      "role": "The same pair of worksheets, 19 more times: Step k presses, Seen k groups."
+    },
+    {
       "name": "Answer",
-      "role": "The sum."
+      "role": "Both sums, and a warn if round 20 still found new values."
     }
   ],
   "flow": [
@@ -102,7 +114,27 @@
       "Reached 3"
     ],
     [
+      "Start",
+      "Step 1"
+    ],
+    [
+      "Button List",
+      "Step 1"
+    ],
+    [
+      "Step 1",
+      "Seen 1"
+    ],
+    [
+      "Seen 1",
+      "Steps 2 to 20"
+    ],
+    [
       "Reached 3",
+      "Answer"
+    ],
+    [
+      "Steps 2 to 20",
       "Answer"
     ]
   ],
@@ -130,20 +162,35 @@
           "english": "Row 0 becomes the stay button; the rest are split out of the line."
         }
       ]
+    },
+    {
+      "kicker": "Part 2: four digits, any number of presses",
+      "worksheet": "Step 2",
+      "column": "u1",
+      "caption": "Same press, one more column: a button that would go past four digits does nothing. Twenty rounds; a warn says if that wasn't enough.",
+      "extras": [
+        {
+          "code": "u2: =IF(E2>9999, A2, E2)",
+          "english": "Keep the old value when the new one has more than four digits."
+        }
+      ]
     }
   ],
   "checks": [
     "fail stops the run when a button isn't one of the six kinds, or divides by 0.",
-    "not-blank makes sure the line of buttons was pasted.",
+    "warn flags part 2 if round 20 still found new values, so the answer would need more rounds.",
     "Two tests travel inside the file: a made-up microwave, and a button that can't be read."
   ],
-  "lesson": "Column names must stay unique through every stage of a worksheet, so each press gets its own: v0 to v3.",
+  "lesson": "A spreadsheet can't loop until nothing changes, so part 2 unrolls 20 rounds and checks that the last one found nothing new.",
   "spec_findings": [
     "Zen rejected renaming a grouped column to value when value was already taken. The checker passed it and should catch it.",
-    "VALUE isn't supported, so NUMBERVALUE turns text into numbers. A sheet holding only =0 counts as input, so Start holds a typed 0."
+    "VALUE isn't supported, so NUMBERVALUE turns text into numbers. A sheet holding only =0 counts as input, so Start holds a typed 0.",
+    "Part 2 is a loop until nothing changes. Zen unrolls it into 40 worksheets; Flow's iterative workflows could run one round per pass instead."
   ],
   "verified": false,
   "directive_notes": {
-    "pebblestream:generate-rows(\"'Button Count'!$B$2\")": "Makes one row for each button, plus one for the stay button."
-  }
+    "pebblestream:generate-rows(\"'Button Count'!$B$2\")": "Makes one row for each button, plus one for the stay button.",
+    "pebblestream:from(\"Seen 1\")": "Takes every value reached so far."
+  },
+  "worksheet_count": 51
 }

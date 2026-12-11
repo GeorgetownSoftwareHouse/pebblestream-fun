@@ -1,5 +1,6 @@
-Part 1: the sum of every distinct value reachable in at most three presses.
-number
-
-sum
-psosf:=SUM('Reached 3'!A:A)
+Part 1: the sum of every distinct value reachable in at most three presses.,"Part 2: the sum of every distinct value reachable in any number of presses, within four digits.","pebblestream:warn
+TRUE when round 20 still found new values, so part 2 needs more rounds."
+number,number,boolean
+,,
+sum,everything,still growing
+psosf:=SUM('Reached 3'!A:A),psosf:=SUM('Seen 20'!A:A),psosf:=COUNT('Seen 20'!A:A)>COUNT('Seen 19'!A:A)

@@ -1,0 +1,6 @@
+"Each distinct value reachable in at most 5 presses, within four digits.
+pebblestream:from(""Step 5"")
+pebblestream:group(""u5"")"
+number
+
+u5

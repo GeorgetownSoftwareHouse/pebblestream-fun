@@ -1,0 +1,6 @@
+"Each distinct value reachable in at most 14 presses, within four digits.
+pebblestream:from(""Step 14"")
+pebblestream:group(""u14"")"
+number
+
+u14

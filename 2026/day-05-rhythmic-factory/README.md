@@ -4,7 +4,7 @@
 
 ![How to install Zen and run this puzzle](how-to-install-zen.png)
 
-A fancy microwave with strange buttons: type digits, multiply, divide, swap digits, convert to octal, backspace. Which numbers can you reach in at most three presses? Press every button on every number at once, three times over, with a stay button for fewer presses, and let grouping keep each number once.
+A fancy microwave with strange buttons: type digits, multiply, divide, swap digits, convert to octal, backspace. Part 1: every number within three presses. Part 2: every number at all, on a four-digit screen. Press every button on every number at once, round after round, with a stay button for fewer presses, and let grouping keep each number once.
 
 Claude, Anthropic's AI, wrote this solution: the PebbleScript directives in JSON Notation (`source/pebblescript.json`), the worksheets (`source/model/`), and the tests. The spreadsheet holds made-up sample data, never a real puzzle input or answer.
 
@@ -29,18 +29,22 @@ Claude, Anthropic's AI, wrote this solution: the PebbleScript directives in JSON
 | Reached 2 | group: each value once. |
 | Press 3 | cartesian-product: the third press. |
 | Reached 3 | group: every value within three presses, once. |
-| Answer | The sum. |
+| Step 1 | Part 2: every button on 0, with the four-digit limit. |
+| Seen 1 | group: each value once. |
+| Steps 2 to 20 | The same pair of worksheets, 19 more times: Step k presses, Seen k groups. |
+| Answer | Both sums, and a warn if round 20 still found new values. |
 
 **Checks and tests**
 
 - fail stops the run when a button isn't one of the six kinds, or divides by 0.
-- not-blank makes sure the line of buttons was pasted.
+- warn flags part 2 if round 20 still found new values, so the answer would need more rounds.
 - Two tests travel inside the file: a made-up microwave, and a button that can't be read.
 
-**What the specs taught us:** Column names must stay unique through every stage of a worksheet, so each press gets its own: v0 to v3.
+**What the specs taught us:** A spreadsheet can't loop until nothing changes, so part 2 unrolls 20 rounds and checks that the last one found nothing new.
 
 - Zen rejected renaming a grouped column to value when value was already taken. The checker passed it and should catch it.
 - VALUE isn't supported, so NUMBERVALUE turns text into numbers. A sheet holding only =0 counts as input, so Start holds a typed 0.
+- Part 2 is a loop until nothing changes. Zen unrolls it into 40 worksheets; Flow's iterative workflows could run one round per pass instead.
 
 ## The directives
 
@@ -105,5 +109,25 @@ Each directive is written in the header comment of its column, exactly as below.
 | --- | --- |
 | `pebblestream:from("Press 3")` | Takes every row of “Press 3” as this worksheet's starting rows. |
 | `pebblestream:group("v3")` | Collapses the rows into one row for each distinct “v3”. |
+
+**Step 1**, column `v0`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Start")` | Takes every row of “Start” as this worksheet's starting rows. |
+| `pebblestream:cartesian-product("Button List")` | Pairs every row with every row of “Button List”. |
+
+**Seen 1**, column `u1`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:from("Step 1")` | Takes every row of “Step 1” as this worksheet's starting rows. |
+| `pebblestream:group("u1")` | Collapses the rows into one row for each distinct “u1”. |
+
+**Answer**, column `still growing`
+
+| Directive | What it does |
+| --- | --- |
+| `pebblestream:warn` | If this column is TRUE on any row, the run finishes but raises a warning. |
 
 Learn more about PebbleScript at [docs.pebblestream.com](https://docs.pebblestream.com). Claude wrote these directives in PebbleScript JSON Notation (`source/pebblescript.json`), and `tools/build.clj` turned them into this text with the official converter in the [PSOSF libraries](https://github.com/GeorgetownSoftwareHouse/pebble-stream-psosf).

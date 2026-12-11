@@ -217,10 +217,1043 @@
       }
     ]
   },
+  "Step 1": {
+    "v0": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 1 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Start"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u1": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 1": {
+    "u1": [
+      {
+        "comment": "Each distinct value reachable in at most 1 press, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 1"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u1"
+        ]
+      }
+    ]
+  },
+  "Step 2": {
+    "u1": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 2 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 1"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u2": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 2": {
+    "u2": [
+      {
+        "comment": "Each distinct value reachable in at most 2 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 2"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u2"
+        ]
+      }
+    ]
+  },
+  "Step 3": {
+    "u2": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 3 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 2"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u3": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 3": {
+    "u3": [
+      {
+        "comment": "Each distinct value reachable in at most 3 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 3"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u3"
+        ]
+      }
+    ]
+  },
+  "Step 4": {
+    "u3": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 4 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 3"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u4": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 4": {
+    "u4": [
+      {
+        "comment": "Each distinct value reachable in at most 4 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 4"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u4"
+        ]
+      }
+    ]
+  },
+  "Step 5": {
+    "u4": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 5 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 4"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u5": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 5": {
+    "u5": [
+      {
+        "comment": "Each distinct value reachable in at most 5 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 5"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u5"
+        ]
+      }
+    ]
+  },
+  "Step 6": {
+    "u5": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 6 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 5"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u6": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 6": {
+    "u6": [
+      {
+        "comment": "Each distinct value reachable in at most 6 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 6"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u6"
+        ]
+      }
+    ]
+  },
+  "Step 7": {
+    "u6": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 7 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 6"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u7": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 7": {
+    "u7": [
+      {
+        "comment": "Each distinct value reachable in at most 7 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 7"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u7"
+        ]
+      }
+    ]
+  },
+  "Step 8": {
+    "u7": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 8 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 7"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u8": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 8": {
+    "u8": [
+      {
+        "comment": "Each distinct value reachable in at most 8 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 8"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u8"
+        ]
+      }
+    ]
+  },
+  "Step 9": {
+    "u8": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 9 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 8"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u9": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 9": {
+    "u9": [
+      {
+        "comment": "Each distinct value reachable in at most 9 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 9"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u9"
+        ]
+      }
+    ]
+  },
+  "Step 10": {
+    "u9": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 10 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 9"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u10": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 10": {
+    "u10": [
+      {
+        "comment": "Each distinct value reachable in at most 10 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 10"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u10"
+        ]
+      }
+    ]
+  },
+  "Step 11": {
+    "u10": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 11 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 10"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u11": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 11": {
+    "u11": [
+      {
+        "comment": "Each distinct value reachable in at most 11 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 11"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u11"
+        ]
+      }
+    ]
+  },
+  "Step 12": {
+    "u11": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 12 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 11"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u12": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 12": {
+    "u12": [
+      {
+        "comment": "Each distinct value reachable in at most 12 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 12"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u12"
+        ]
+      }
+    ]
+  },
+  "Step 13": {
+    "u12": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 13 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 12"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u13": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 13": {
+    "u13": [
+      {
+        "comment": "Each distinct value reachable in at most 13 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 13"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u13"
+        ]
+      }
+    ]
+  },
+  "Step 14": {
+    "u13": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 14 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 13"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u14": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 14": {
+    "u14": [
+      {
+        "comment": "Each distinct value reachable in at most 14 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 14"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u14"
+        ]
+      }
+    ]
+  },
+  "Step 15": {
+    "u14": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 15 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 14"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u15": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 15": {
+    "u15": [
+      {
+        "comment": "Each distinct value reachable in at most 15 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 15"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u15"
+        ]
+      }
+    ]
+  },
+  "Step 16": {
+    "u15": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 16 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 15"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u16": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 16": {
+    "u16": [
+      {
+        "comment": "Each distinct value reachable in at most 16 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 16"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u16"
+        ]
+      }
+    ]
+  },
+  "Step 17": {
+    "u16": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 17 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 16"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u17": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 17": {
+    "u17": [
+      {
+        "comment": "Each distinct value reachable in at most 17 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 17"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u17"
+        ]
+      }
+    ]
+  },
+  "Step 18": {
+    "u17": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 18 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 17"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u18": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 18": {
+    "u18": [
+      {
+        "comment": "Each distinct value reachable in at most 18 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 18"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u18"
+        ]
+      }
+    ]
+  },
+  "Step 19": {
+    "u18": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 19 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 18"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u19": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 19": {
+    "u19": [
+      {
+        "comment": "Each distinct value reachable in at most 19 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 19"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u19"
+        ]
+      }
+    ]
+  },
+  "Step 20": {
+    "u19": [
+      {
+        "comment": "Part 2: every value reached so far, under every button (stay included): round 20 of 20."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Seen 19"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "raw": [
+      {
+        "comment": "What the button would show, before the four-digit limit."
+      }
+    ],
+    "u20": [
+      {
+        "comment": "What the screen shows: more than four digits means the button does nothing."
+      }
+    ]
+  },
+  "Seen 20": {
+    "u20": [
+      {
+        "comment": "Each distinct value reachable in at most 20 presses, within four digits."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Step 20"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "u20"
+        ]
+      }
+    ]
+  },
   "Answer": {
     "sum": [
       {
         "comment": "Part 1: the sum of every distinct value reachable in at most three presses."
+      }
+    ],
+    "everything": [
+      {
+        "comment": "Part 2: the sum of every distinct value reachable in any number of presses, within four digits."
+      }
+    ],
+    "still growing": [
+      {
+        "directive": "warn"
+      },
+      {
+        "comment": "TRUE when round 20 still found new values, so part 2 needs more rounds."
       }
     ]
   }

@@ -268,7 +268,7 @@ def carousel_html(day_dir, story, notation):
         pairs = directives_with_english(day_dir, story, notation, hl["worksheet"], hl["column"])
         pairs = pairs + [(x["code"], x["english"]) for x in hl.get("extras", [])]
         return "".join(f'<div class="dl"><code>{esc(t)}</code><span>{esc(e)}</span></div>' for t, e in pairs)
-    ws_count = len(story["worksheets"])
+    ws_count = story.get("worksheet_count", len(story["worksheets"]))
     slides = []
     slides.append(f"""<section class="slide dark">
       <div class="kicker">Advent of Code {tag}</div>
@@ -326,7 +326,7 @@ def post_text(story):
 
 Day {d} of Advent of Code {y}, {story['title']}: {story['one_liner']}
 
-{story['hook']} It takes {len(story['worksheets'])} worksheets, each doing one thing. The carousel walks through them, with every directive in plain English.
+{story['hook']} It takes {story.get('worksheet_count', len(story['worksheets']))} worksheets, each doing one thing. The carousel walks through them, with every directive in plain English.
 
 The twist: Claude, Anthropic's AI, writes every solution, as a public test of our PebbleScript and PSOSF specifications. What the specs taught us today: {story['lesson']}
 {chr(10) + story['verified'] + chr(10) if story.get('verified') else ''}
