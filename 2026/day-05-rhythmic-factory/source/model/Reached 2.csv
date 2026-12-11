@@ -1,0 +1,7 @@
+"Each distinct value on the screen after 2 presses.
+pebblestream:from(""Press 2"")
+pebblestream:group(""next"")
+pebblestream:header-map(""next"", ""value"")"
+number
+
+value

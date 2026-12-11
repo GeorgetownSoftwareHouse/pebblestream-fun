@@ -1,0 +1,7 @@
+"Every value reached so far, with every button: press number 2.
+pebblestream:from(""Reached 1"")
+pebblestream:cartesian-product(""Button List"")",,,,What the screen shows after pressing this button.
+number,text,text,text,number
+,,,,
+value,kind,a,b,next
+,,,,"psosf:=IF(B2=""type"",IF(A2=0,NUMBERVALUE(C2),NUMBERVALUE(A2&C2)),IF(B2=""mul"",A2*NUMBERVALUE(C2),IF(B2=""div"",INT(A2/NUMBERVALUE(C2)),IF(B2=""swap"",NUMBERVALUE(SUBSTITUTE(A2&"""",C2,D2)),IF(B2=""oct"",NUMBERVALUE(BASE(A2,8)),INT(A2/10))))))"

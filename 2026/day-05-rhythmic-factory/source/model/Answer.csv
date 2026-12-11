@@ -1,0 +1,5 @@
+Part 1: the sum of every distinct value reachable in at most three presses.
+number
+
+sum
+psosf:=SUM('All Values'!A:A)

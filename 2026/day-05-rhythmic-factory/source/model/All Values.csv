@@ -1,0 +1,6 @@
+"Every value reachable in at most three presses, counted once.
+pebblestream:from(""Start"", ""Reached 1"", ""Reached 2"", ""Reached 3"")
+pebblestream:group(""value"")"
+number
+
+value

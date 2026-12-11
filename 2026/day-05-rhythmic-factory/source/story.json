@@ -1,0 +1,164 @@
+{
+  "slug": "rhythmic-factory",
+  "year": 2026,
+  "day": 5,
+  "title": "Rhythmic Factory",
+  "puzzle_url": "https://adventofcode.com/2026/day/5",
+  "one_liner": "A fancy microwave with strange buttons: type digits, multiply, divide, swap digits, convert to octal, backspace. Which numbers can you reach in at most three presses?",
+  "hook": "Press every button on every number at once, three times over, and let grouping keep each number once.",
+  "worksheets": [
+    {
+      "name": "Buttons",
+      "role": "Input: the line of buttons, pasted into one cell."
+    },
+    {
+      "name": "Button Count",
+      "role": "How many buttons: one per [."
+    },
+    {
+      "name": "Button List",
+      "role": "generate-rows: one row per button, split and read by formulas, with a fail check."
+    },
+    {
+      "name": "Start",
+      "role": "The screen's starting 0, kept as data."
+    },
+    {
+      "name": "Press 1",
+      "role": "cartesian-product: every button on 0."
+    },
+    {
+      "name": "Reached 1",
+      "role": "group: each new value once."
+    },
+    {
+      "name": "Press 2",
+      "role": "cartesian-product: every button on every value."
+    },
+    {
+      "name": "Reached 2",
+      "role": "group: each value once."
+    },
+    {
+      "name": "Press 3",
+      "role": "cartesian-product: the third press."
+    },
+    {
+      "name": "Reached 3",
+      "role": "group: each value once."
+    },
+    {
+      "name": "All Values",
+      "role": "from four sheets at once, then group: every value counted once."
+    },
+    {
+      "name": "Answer",
+      "role": "The sum."
+    }
+  ],
+  "flow": [
+    [
+      "Buttons",
+      "Button Count"
+    ],
+    [
+      "Button Count",
+      "Button List"
+    ],
+    [
+      "Buttons",
+      "Button List"
+    ],
+    [
+      "Start",
+      "Press 1"
+    ],
+    [
+      "Button List",
+      "Press 1"
+    ],
+    [
+      "Press 1",
+      "Reached 1"
+    ],
+    [
+      "Reached 1",
+      "Press 2"
+    ],
+    [
+      "Button List",
+      "Press 2"
+    ],
+    [
+      "Press 2",
+      "Reached 2"
+    ],
+    [
+      "Reached 2",
+      "Press 3"
+    ],
+    [
+      "Button List",
+      "Press 3"
+    ],
+    [
+      "Press 3",
+      "Reached 3"
+    ],
+    [
+      "Start",
+      "All Values"
+    ],
+    [
+      "Reached 1",
+      "All Values"
+    ],
+    [
+      "Reached 2",
+      "All Values"
+    ],
+    [
+      "Reached 3",
+      "All Values"
+    ],
+    [
+      "All Values",
+      "Answer"
+    ]
+  ],
+  "highlights": [
+    {
+      "kicker": "One press",
+      "worksheet": "Press 2",
+      "column": "value",
+      "caption": "Every value reached so far, under every button. One formula works out what the screen shows next.",
+      "extras": [
+        {
+          "code": "next: =IF(B2=\"type\", ..., IF(B2=\"oct\", NUMBERVALUE(BASE(A2, 8)), INT(A2/10)))",
+          "english": "Type, multiply, divide, swap, octal or backspace, picked by the button's kind."
+        }
+      ]
+    },
+    {
+      "kicker": "Counted once",
+      "worksheet": "All Values",
+      "column": "value",
+      "caption": "from takes rows from four worksheets at once, and group keeps each value a single time."
+    }
+  ],
+  "checks": [
+    "fail stops the run when a button isn't one of the six kinds, or divides by 0.",
+    "not-blank makes sure the line of buttons was pasted.",
+    "Two tests travel inside the file: a made-up microwave, and a button that can't be read."
+  ],
+  "lesson": "from can stack several worksheets, so collecting the values from every press takes one directive.",
+  "spec_findings": [
+    "The reference shows from with two worksheets but doesn't say it stacks their rows, or what happens when their columns differ. This model relies on stacking.",
+    "VALUE isn't on the supported function list, so text becomes a number with NUMBERVALUE. A worksheet holding only =0 counts as input, so Start holds a typed 0."
+  ],
+  "verified": false,
+  "directive_notes": {
+    "pebblestream:generate-rows(\"'Button Count'!$A$2\")": "Makes one row for each button on the microwave.",
+    "pebblestream:from(\"Start\", \"Reached 1\", \"Reached 2\", \"Reached 3\")": "Stacks the rows of all four worksheets as this worksheet's starting rows."
+  }
+}

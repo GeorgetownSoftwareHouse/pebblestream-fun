@@ -1,0 +1,5 @@
+{
+  "description": "A button that is not one of the six kinds stops the run.",
+  "expect": "fail",
+  "message": "not a button"
+}

@@ -1,0 +1,271 @@
+{
+  "Buttons": {
+    "buttons": [
+      {
+        "comment": "Paste your puzzle input here: the whole line of buttons goes in A2."
+      },
+      {
+        "directive": "not-blank"
+      }
+    ]
+  },
+  "Button Count": {
+    "count": [
+      {
+        "comment": "How many buttons the microwave has: one for each [."
+      }
+    ]
+  },
+  "Button List": {
+    "n": [
+      {
+        "comment": "One row per button, numbered from 1."
+      },
+      {
+        "directive": "generate-rows",
+        "count": {
+          "ref": "'Button Count'!$A$2"
+        }
+      }
+    ],
+    "start": [
+      {
+        "comment": "Where the nth button's [ sits in the line."
+      }
+    ],
+    "button": [
+      {
+        "comment": "The nth button, brackets included."
+      }
+    ],
+    "inner": [
+      {
+        "comment": "The button without its brackets."
+      }
+    ],
+    "kind": [
+      {
+        "comment": "type appends digits; mul, div, swap, oct and bksp do the rest."
+      }
+    ],
+    "a": [
+      {
+        "comment": "The button's number: digits to type, the multiplier or divisor, or the digits to replace."
+      }
+    ],
+    "b": [
+      {
+        "comment": "For a swap, the digits that replace a."
+      }
+    ],
+    "not a button": [
+      {
+        "directive": "fail"
+      },
+      {
+        "comment": "TRUE when a button can't be read, or divides by 0."
+      }
+    ]
+  },
+  "Start": {
+    "value": [
+      {
+        "comment": "The screen starts at 0, before any button is pressed. Leave it as is."
+      }
+    ]
+  },
+  "Press 1": {
+    "value": [
+      {
+        "comment": "Every value reached so far, with every button: press number 1."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Start"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "next": [
+      {
+        "comment": "What the screen shows after pressing this button."
+      }
+    ]
+  },
+  "Reached 1": {
+    "value": [
+      {
+        "comment": "Each distinct value on the screen after 1 press."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Press 1"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "next"
+        ]
+      },
+      {
+        "directive": "header-map",
+        "mappings": [
+          {
+            "column": "next",
+            "new-column": "value"
+          }
+        ]
+      }
+    ]
+  },
+  "Press 2": {
+    "value": [
+      {
+        "comment": "Every value reached so far, with every button: press number 2."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Reached 1"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "next": [
+      {
+        "comment": "What the screen shows after pressing this button."
+      }
+    ]
+  },
+  "Reached 2": {
+    "value": [
+      {
+        "comment": "Each distinct value on the screen after 2 presses."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Press 2"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "next"
+        ]
+      },
+      {
+        "directive": "header-map",
+        "mappings": [
+          {
+            "column": "next",
+            "new-column": "value"
+          }
+        ]
+      }
+    ]
+  },
+  "Press 3": {
+    "value": [
+      {
+        "comment": "Every value reached so far, with every button: press number 3."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Reached 2"
+        ]
+      },
+      {
+        "directive": "cartesian-product",
+        "sheets": [
+          "Button List"
+        ]
+      }
+    ],
+    "kind": [],
+    "a": [],
+    "b": [],
+    "next": [
+      {
+        "comment": "What the screen shows after pressing this button."
+      }
+    ]
+  },
+  "Reached 3": {
+    "value": [
+      {
+        "comment": "Each distinct value on the screen after 3 presses."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Press 3"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "next"
+        ]
+      },
+      {
+        "directive": "header-map",
+        "mappings": [
+          {
+            "column": "next",
+            "new-column": "value"
+          }
+        ]
+      }
+    ]
+  },
+  "All Values": {
+    "value": [
+      {
+        "comment": "Every value reachable in at most three presses, counted once."
+      },
+      {
+        "directive": "from",
+        "sheets": [
+          "Start",
+          "Reached 1",
+          "Reached 2",
+          "Reached 3"
+        ]
+      },
+      {
+        "directive": "group",
+        "columns": [
+          "value"
+        ]
+      }
+    ]
+  },
+  "Answer": {
+    "sum": [
+      {
+        "comment": "Part 1: the sum of every distinct value reachable in at most three presses."
+      }
+    ]
+  }
+}
